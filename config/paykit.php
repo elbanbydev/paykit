@@ -58,6 +58,15 @@ return [
         'ordering' => env('PAYKIT_WEBHOOKS_ORDERING', true),
         'store' => env('PAYKIT_WEBHOOKS_STORE'),
         'dedupe_ttl' => (int) env('PAYKIT_WEBHOOKS_DEDUPE_TTL', 172800),
+
+        // One line per callback in your log: accepted, duplicate, stale,
+        // rejected or invalid, with the gateway, the reference and the reason
+        // for a refusal. Off by default. The gateway payload is never written,
+        // because a callback body can carry cardholder data.
+        'log' => [
+            'enabled' => env('PAYKIT_WEBHOOKS_LOG', false),
+            'channel' => env('PAYKIT_WEBHOOKS_LOG_CHANNEL'),
+        ],
     ],
 
     /*

@@ -119,6 +119,15 @@ Findings, plainly:
 
 Residual risk unchanged from the sections above.
 
+## Webhook decision log (Dec 6, 2026)
+
+A new, off-by-default log line per callback (`paykit.webhooks.log.enabled`). What it can and cannot do, plainly:
+
+- **What it writes:** the decision (`accepted`, `duplicate`, `stale`, `rejected`, `invalid`), the gateway name, the normalised status, the merchant reference, the gateway's order id and transaction id, the reason for a refusal, and the source address. Gateway name and reason are truncated (40 and 200 characters) so a crafted route segment or a long exception message cannot flood a log line.
+- **What it never writes:** the gateway payload, and anything from it beyond those normalised fields. A callback body can carry cardholder data (Paymob's `source_data.pan`, the card brand, a masked number); a log file is the wrong place for it, and PCI scope grows the moment it lands there. A test posts a real Paymob fixture with the log on and asserts the masked number, the card brand and the payload keys are absent.
+- **No new trust boundary.** The values written are the ones already returned to the gateway in the JSON body and already carried by the dispatched events. The refusal reason comes from exceptions that are built without secrets (see "Secrets" above); a test asserts the HMAC secret does not appear.
+- **Residual risk, stated plainly:** the log now holds references, transaction ids and source addresses, so it inherits the retention and access rules of whatever channel it writes to - that is the application's log, not the package's. Point it at a channel that is not world-readable, and do not ship those lines to a third-party log service whose retention you have not agreed. With the log off (the default) nothing changes.
+
 ## What this audit did not cover
 
 - The host application: whether it marks the order paid, whether it calls `matchesAmount()`, whether it stores keys outside `.env`, whether its own routes leak.

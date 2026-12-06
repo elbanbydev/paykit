@@ -213,6 +213,30 @@ Event::listen(function (PaymentSucceeded $event) {
 
 اقفل أي واحد فيهم لو الكود بتاعك بيظبط حالة الأوردر بنفسه. والرد بـ `200` على callback مترمي مقصود: أي رد مش 2xx بيخلي البوابة تعيد callback الباكدج هيرميه تاني.
 
+### تشوف إيه اللي حصل للـ callback
+
+لما عميل يقول دفع والأوردر ما اتحركش، أول سؤال: الـ callback وصل ولا لأ، وPaykit عمل فيه إيه؟ شغّل سجل الـ webhooks:
+
+```php
+'webhooks' => [
+    'log' => [
+        'enabled' => env('PAYKIT_WEBHOOKS_LOG', true),
+        'channel' => env('PAYKIT_WEBHOOKS_LOG_CHANNEL'),   // null = الـ channel الافتراضي للتطبيق
+    ],
+],
+```
+
+كل callback بيتكتب له سطر واحد: `info` للـ callback اللي اتقبل (`accepted`، `duplicate`، `stale`)، و`warning` لللي اترفض (`rejected` يعني التوقيع ناقص أو غلط، و`invalid` يعني الـ payload مش مقروء أو اسم البوابة مش معروف).
+
+```text
+Paykit webhook accepted {"decision":"accepted","gateway":"paymob","status":"succeeded","reference":"ORDER-1042","order_id":"217503754","transaction_id":"192036465","ip":"..."}
+Paykit webhook rejected {"decision":"rejected","gateway":"paymob","reason":"Paymob HMAC mismatch.","ip":"..."}
+```
+
+الـ payload نفسه عمره ما بيتكتب. جسم الـ callback ممكن يشيل بيانات كارت (Paymob بيبعت `source_data.pan` ونوع الكارت والرقم المموّه)، واللوج مش مكانها؛ اللي بيتكتب هو ملخص الباكدج، والعنوان اللي الـ callback جاي منه. و`paykit:check` بيقولك السجل شغال ولا لأ.
+
+وهو مقفول افتراضيًا: سطر لكل callback في متجر شغال كمية لوج حقيقية، والقرار إنك تحتفظ بيها يخصك إنت.
+
 ### متعتمدش على الـ redirect
 
 `redirection_url` مجرد راحة للمشتري في المتصفح، مش موقّعة، وأي حد يقدر يفتحها. حالة الأوردر بتتغير من الـ webhook الموقّع بس.

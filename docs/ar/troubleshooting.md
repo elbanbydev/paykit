@@ -10,6 +10,11 @@
 - اتأكد إن `paykit.webhooks.enabled` شغالة، وإن لوحة البوابة بتوجّه على `https://your-domain/paykit/webhooks/{gateway}` (أو المسار اللي إنت ظبطّه).
 - دوّر في اللوجز على 401 من راوت الـ webhook: ده معناه إن التوقيع فشل، وده تقريبًا دايمًا سر غلط (`PAYMOB_HMAC_SECRET`، `KASHIER_SECRET_KEY`، `FAWRY_SECURE_KEY`، `GEIDEA_API_PASSWORD`)، مش payload غلط.
 - رد 400 برسالة "unknown status" من Kashier معناه إن Kashier بعت حالة موقّعة الباكدج مش عارفاها؛ افتح issue باسم الحالة (مش الـ payload كله).
+- شغّل `PAYKIT_WEBHOOKS_LOG=true` واقرا السطر بتاع الـ callback ده: `accepted`، `duplicate`، `stale`، `rejected` (توقيع) أو `invalid` (payload). السطر فيه الـ reference ورقم العملية، وسبب الرفض لو اترفض. مقفول افتراضيًا؛ README، "تشوف إيه اللي حصل للـ callback".
+
+**إزاي أشوف Paykit عمل إيه في callback معين؟**
+
+`paykit.webhooks.log.enabled=true` بيكتب سطر لكل callback — القرار، البوابة، الـ reference، رقم العملية، عنوان المصدر، وسبب الرفض لو اترفض — على مستوى `info` للـ callback اللي اتقبل و`warning` لللي اترفض. جسم الـ callback نفسه عمره ما بيتكتب. و`php artisan paykit:check` بيقولك السجل شغال ولا لأ.
 
 **الإشعارات بتيجي بترتيب متلخبط (استرداد قبل النجاح، نجاح قبل الانتظار).**
 

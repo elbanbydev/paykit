@@ -245,6 +245,30 @@ Both need a shared cache when you run more than one server. Point them at one st
 
 Turn either check off if your own code already reconciles order state. Returning `200` to a dropped callback is deliberate: a non-2xx makes the gateway retry a callback Paykit will drop again.
 
+### Seeing what happened to a callback
+
+When a customer says they paid and the order never moved, the first question is whether the callback arrived and what Paykit did with it. Turn the webhook log on:
+
+```php
+'webhooks' => [
+    'log' => [
+        'enabled' => env('PAYKIT_WEBHOOKS_LOG', true),
+        'channel' => env('PAYKIT_WEBHOOKS_LOG_CHANNEL'),   // null = the application's default channel
+    ],
+],
+```
+
+Each callback then writes one line: `info` for a callback that was taken (`accepted`, `duplicate`, `stale`), `warning` for one that was refused (`rejected` means the signature was missing or wrong, `invalid` means the payload could not be read or the gateway name is unknown).
+
+```text
+Paykit webhook accepted {"decision":"accepted","gateway":"paymob","status":"succeeded","reference":"ORDER-1042","order_id":"217503754","transaction_id":"192036465","ip":"..."}
+Paykit webhook rejected {"decision":"rejected","gateway":"paymob","reason":"Paymob HMAC mismatch.","ip":"..."}
+```
+
+The payload itself is never written. A callback body can carry cardholder data - Paymob sends `source_data.pan`, the card brand and the masked number - and a log file is not a place for it. What is written is the package's own summary, plus the address the callback came from. `paykit:check` prints whether the log is on.
+
+It is off by default. One line per callback is a real amount of log in a busy shop, and keeping it is your decision, not the package's.
+
 ### Never trust the redirect
 
 `redirection_url` is a convenience for the shopper's browser. It is not signed and anyone can open it. Order state changes only from the verified webhook.

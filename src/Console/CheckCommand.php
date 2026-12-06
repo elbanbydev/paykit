@@ -29,6 +29,7 @@ final class CheckCommand extends Command
         $webhooks = (bool) config('paykit.webhooks.enabled', true);
         $path = (string) config('paykit.webhooks.path', 'paykit/webhooks/{gateway}');
         $this->line('  webhooks: '.($webhooks ? 'enabled at /'.ltrim($path, '/') : 'disabled'));
+        $this->line('  webhook log: '.$this->webhookLogState());
         $this->newLine();
 
         if (! DriverRequirements::knows($default)) {
@@ -77,6 +78,27 @@ final class CheckCommand extends Command
         $this->info('Every configured driver has the keys it needs.');
 
         return self::SUCCESS;
+    }
+
+    /**
+     * Where a callback decision goes when the merchant has to find out what
+     * happened to one. Shown here because it is a setting nobody looks at
+     * until a callback goes missing.
+     */
+    private function webhookLogState(): string
+    {
+        $log = config('paykit.webhooks.log');
+        $log = is_array($log) ? $log : [];
+
+        if (! (bool) ($log['enabled'] ?? false)) {
+            return 'off';
+        }
+
+        $channel = $log['channel'] ?? null;
+
+        return is_string($channel) && trim($channel) !== ''
+            ? 'on, channel '.trim($channel)
+            : 'on, default channel';
     }
 
     /**
