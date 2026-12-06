@@ -10,6 +10,11 @@ Real problems this package has met, and what to do about each. If yours is not h
 - Check that `paykit.webhooks.enabled` is on and the gateway's dashboard points at `https://your-domain/paykit/webhooks/{gateway}` (or your configured path).
 - Check your logs for a 401 from the webhook route: that means the signature failed, which almost always means a wrong secret (`PAYMOB_HMAC_SECRET`, `KASHIER_SECRET_KEY`, `FAWRY_SECURE_KEY`, `GEIDEA_API_PASSWORD`), not a wrong payload.
 - A 400 with "unknown status" from Kashier means Kashier sent a signed status the package does not know; open an issue with the status name (not the whole payload).
+- Turn on `PAYKIT_WEBHOOKS_LOG=true` and read the line for that callback: `accepted`, `duplicate`, `stale`, `rejected` (signature) or `invalid` (payload). It names the reference, the transaction id and, for a refusal, the reason. Off by default; README, "Seeing what happened to a callback".
+
+**How do I see what Paykit did with a callback?**
+
+`paykit.webhooks.log.enabled=true` writes one line per callback - decision, gateway, reference, transaction id, source address, and the reason for a refusal - at `info` for a callback that was taken and `warning` for one that was refused. The gateway payload is never written. `php artisan paykit:check` shows whether the log is on.
 
 **Webhooks arrive out of order (refund before success, success before pending).**
 

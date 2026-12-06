@@ -63,3 +63,17 @@ it('warns when production would receive callbacks over plain HTTP', function () 
         ->assertExitCode(0)
         ->expectsOutputToContain('APP_URL is not HTTPS');
 });
+it('says the webhook log is off by default', function () {
+    $this->artisan('paykit:check')
+        ->assertExitCode(0)
+        ->expectsOutputToContain('webhook log: off');
+});
+
+it('names the webhook log channel when the log is on', function () {
+    config()->set('paykit.webhooks.log.enabled', true);
+    config()->set('paykit.webhooks.log.channel', 'stack');
+
+    $this->artisan('paykit:check')
+        ->assertExitCode(0)
+        ->expectsOutputToContain('webhook log: on, channel stack');
+});
