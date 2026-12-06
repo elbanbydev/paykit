@@ -4,6 +4,10 @@ All notable changes to Paykit (called Tahseel up to 0.4.0) are documented here. 
 
 ## [Unreleased]
 
+Nothing yet.
+
+## [0.6.0] - 2026-12-06
+
 ### Added
 
 - **Webhook decision log**, off by default (`PAYKIT_WEBHOOKS_LOG`, `PAYKIT_WEBHOOKS_LOG_CHANNEL`). When it is on, every callback writes one line to the application log: the decision (`accepted`, `duplicate`, `stale`, `rejected`, `invalid`), the gateway, the normalised status, the merchant reference, the gateway's order id and transaction id, the reason for a refusal, and the source address - at `info` for a callback that was taken and `warning` for one that was refused. That answers "the gateway says it called us, what happened to it?" without a debugger and without asking the provider for their delivery log. The gateway payload is never written: a callback body can carry cardholder data, and the security audit states what is written and what is not. `paykit:check` now prints whether the log is on and which channel it writes to. With the log off - the default - nothing changes.
