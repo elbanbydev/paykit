@@ -4,7 +4,10 @@ All notable changes to Paykit (called Tahseel up to 0.4.0) are documented here. 
 
 ## [Unreleased]
 
-Nothing yet.
+### Fixed
+
+- The installation section still said Paykit was not on Packagist and told you to add the repository and require `dev-main`. It now gives `composer require elbanbydev/paykit` - verified against Packagist, which serves v0.6.0 and every tag before it - with the VCS route kept for tracking the branch, and it says that `php artisan migrate` creates the manual-transfer tables because the service provider loads the migrations itself.
+- The requirements line and the suite note said CI runs PHP 8.2, 8.3 and 8.4. It runs 8.5 as well.
 
 ## [0.6.0] - 2026-12-06
 
