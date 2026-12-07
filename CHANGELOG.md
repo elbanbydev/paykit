@@ -4,6 +4,10 @@ All notable changes to Paykit (called Tahseel up to 0.4.0) are documented here. 
 
 ## [Unreleased]
 
+### Added
+
+- `tests/Feature/HostileCallbackShapeTest.php`: 26 gateway routes, each posted six hostile shapes (empty body, a body that is not a callback, the signature as an array in the query string, the signature as a header, nulls where values belong, arrays where scalars belong). Every one answers a 4xx and dispatches nothing - the failure it rules out is a 500, which turns an uncaught `TypeError` inside a driver into a stack trace and a gateway retry. The security audit lists it under what was attacked and held, EN and AR.
+
 ### Fixed
 
 - The installation section still said Paykit was not on Packagist and told you to add the repository and require `dev-main`. It now gives `composer require elbanbydev/paykit` - verified against Packagist, which serves v0.6.0 and every tag before it - with the VCS route kept for tracking the branch, and it says that `php artisan migrate` creates the manual-transfer tables because the service provider loads the migrations itself.
