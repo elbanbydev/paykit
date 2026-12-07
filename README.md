@@ -70,11 +70,15 @@ Most payment-gateway integrations are copy-pasted snippets: an intention call he
 ## Requirements
 
 - PHP 8.2 or newer
-- Laravel 12, tested on PHP 8.2, 8.3 and 8.4 in CI. The package constrains `illuminate/*` to `^11.0 || ^12.0`, so it installs on Laravel 11 as well, but upstream security fixes for Laravel 11 have ended and CI does not cover it.
+- Laravel 12, tested on PHP 8.2, 8.3, 8.4 and 8.5 in CI. The package constrains `illuminate/*` to `^11.0 || ^12.0`, so it installs on Laravel 11 as well, but upstream security fixes for Laravel 11 have ended and CI does not cover it.
 
 ## Installation
 
-Paykit is not on Packagist yet. Add the repository, then require it:
+```bash
+composer require elbanbydev/paykit
+```
+
+Packagist serves the tagged releases. To track the branch instead of a release, add the repository and require `dev-main`:
 
 ```json
 {
@@ -93,6 +97,8 @@ Publish the config file:
 ```bash
 php artisan vendor:publish --tag=paykit-config
 ```
+
+The service provider loads the package's migrations itself, so `php artisan migrate` creates the manual-transfer tables. Publish them (`--tag=paykit-migrations`) only if you want to change them.
 
 ## Configuration
 
@@ -1202,7 +1208,7 @@ composer format      # Pint
 composer check       # all three
 ```
 
-The suite runs offline: HTTP is faked and callbacks are recorded fixtures. The HMAC test pins both the concatenated string and the digest, so a change in field order or boolean formatting fails loudly. GitHub Actions runs the same three checks on PHP 8.2, 8.3 and 8.4.
+The suite runs offline: HTTP is faked and callbacks are recorded fixtures. The HMAC test pins both the concatenated string and the digest, so a change in field order or boolean formatting fails loudly. GitHub Actions runs the same three checks on PHP 8.2, 8.3, 8.4 and 8.5.
 
 `tests/Feature/JourneyTest.php` takes it further: it boots `mock/gateway.php` on port 8137 and drives all four gateways end to end. It creates a payment, pays it on the mock's checkout page, gets back the exact callback the gateway would send (signature included), posts it to the webhook route, asserts the event, and refunds where the gateway supports it. Run the mock by hand with `php -S 127.0.0.1:8099 mock/gateway.php` and open http://127.0.0.1:8099/; its header lists the env values that point each driver at it. It is a test tool, not a gateway: it holds no account and charges nothing.
 
