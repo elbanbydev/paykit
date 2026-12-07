@@ -39,6 +39,8 @@ Each line is a test that would fail if the protection disappeared.
 
 **Hostile gateway responses.** A response that is not JSON becomes a `GatewayException` rather than a crash. A 500 from the gateway becomes a `GatewayException` and releases the idempotency claim.
 
+**Malformed shapes on every driver.** Twenty-six gateway routes, each posted six hostile bodies - an empty body, a body that is not a callback, the signature sent as an array in the query string, the signature sent as a header, nulls where values belong, and arrays where scalars belong - answer a 4xx and dispatch nothing. The failure this rules out is the 500: an uncaught `TypeError` inside a driver becomes a stack trace in the log and a retry from the gateway, and the body is attacker-controlled. `tests/Feature/HostileCallbackShapeTest.php` is the test.
+
 **Secrets.** No exception message contains a secret key, an API password or the expected signature. `paykit:check` prints configuration state, never values.
 
 **Language level.** No `unserialize`, `eval`, `shell_exec`, `passthru`, `proc_open` or `popen` anywhere in `src/`, asserted by a test that scans the tree.
