@@ -4,6 +4,10 @@ All notable changes to Paykit (called Tahseel up to 0.4.0) are documented here. 
 
 ## [Unreleased]
 
+Nothing yet.
+
+## [0.6.1] - 2026-12-08
+
 ### Added
 
 - `tests/Feature/HostileCallbackShapeTest.php`: 26 gateway routes, each posted six hostile shapes (empty body, a body that is not a callback, the signature as an array in the query string, the signature as a header, nulls where values belong, arrays where scalars belong). Every one answers a 4xx and dispatches nothing - the failure it rules out is a 500, which turns an uncaught `TypeError` inside a driver into a stack trace and a gateway retry. The security audit lists it under what was attacked and held, EN and AR.
