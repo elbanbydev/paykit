@@ -22,6 +22,7 @@ use Paykit\Exceptions\InvalidPaymentRequestException;
 use Paykit\Exceptions\InvalidSignatureException;
 use Paykit\Exceptions\InvalidWebhookException;
 use Paykit\Idempotency\IdempotentCreation;
+use Paykit\Support\Signature;
 
 /**
  * Tabby driver: the hosted checkout session, its notifications, capture and
@@ -154,7 +155,7 @@ final class TabbyGateway implements Gateway, SupportsCapture, SupportsRefunds
         $header = strtolower($this->string('webhook_auth_header') ?? 'X-Auth-Key');
         $sent = $this->header($headers, $header);
 
-        if ($sent === null || ! hash_equals($secret, $sent)) {
+        if ($sent === null || ! Signature::equals($secret, $sent)) {
             throw InvalidSignatureException::forGateway(self::NAME);
         }
 

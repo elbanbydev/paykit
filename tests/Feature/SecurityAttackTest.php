@@ -562,6 +562,31 @@ it('I2 and I3 do not use unserialize, eval or shell execution anywhere in src', 
     expect($offenders)->toBe([]);
 });
 
+it('I4 compares every signature through the one constant-time helper', function () {
+    $root = dirname(__DIR__, 2).'/src';
+    $files = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root));
+    $offenders = [];
+
+    foreach ($files as $file) {
+        if (! $file instanceof SplFileInfo || $file->getExtension() !== 'php') {
+            continue;
+        }
+
+        $path = $file->getPathname();
+
+        // The helper itself is the one place allowed to call hash_equals().
+        if ($path === $root.'/Support/Signature.php') {
+            continue;
+        }
+
+        if (str_contains((string) file_get_contents($path), 'hash_equals(')) {
+            $offenders[] = $path.' compares a signature itself';
+        }
+    }
+
+    expect($offenders)->toBe([]);
+});
+
 it('I1 ships no dependency with a known advisory', function () {
     expect(true)->toBeTrue();
 })->skip('Run `composer audit` in CI; it needs the network and is covered there.');

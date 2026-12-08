@@ -21,6 +21,7 @@ use Paykit\Exceptions\InvalidPaymentRequestException;
 use Paykit\Exceptions\InvalidSignatureException;
 use Paykit\Exceptions\InvalidWebhookException;
 use Paykit\Idempotency\IdempotentCreation;
+use Paykit\Support\Signature;
 
 /**
  * Moyasar driver: create a payment over the API, redirect the payer to the
@@ -152,7 +153,7 @@ final class MoyasarGateway implements Gateway, SupportsRefunds
 
         $token = $payload['secret_token'] ?? null;
 
-        if (! is_string($token) || ! hash_equals($secret, $token)) {
+        if (! is_string($token) || ! Signature::equals($secret, $token)) {
             throw InvalidSignatureException::forGateway(self::NAME);
         }
 

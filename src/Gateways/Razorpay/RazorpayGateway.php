@@ -20,6 +20,7 @@ use Paykit\Exceptions\InvalidPaymentRequestException;
 use Paykit\Exceptions\InvalidSignatureException;
 use Paykit\Exceptions\InvalidWebhookException;
 use Paykit\Idempotency\IdempotentCreation;
+use Paykit\Support\Signature;
 
 /**
  * Razorpay driver: create a Standard Payment Link, redirect the payer to
@@ -138,7 +139,7 @@ final class RazorpayGateway implements Gateway, SupportsRefunds
 
         $expected = hash_hmac('sha256', implode('|', [$linkId, $referenceId, $status, $paymentId]), $secret);
 
-        return hash_equals($expected, strtolower(trim($signature)));
+        return Signature::equals($expected, strtolower(trim($signature)));
     }
 
     public function refund(RefundRequest $request): OperationResult
@@ -199,7 +200,7 @@ final class RazorpayGateway implements Gateway, SupportsRefunds
 
         $signature = $this->header($headers, 'x-razorpay-signature');
 
-        if ($signature === null || ! hash_equals(hash_hmac('sha256', $raw, $secret), strtolower(trim($signature)))) {
+        if ($signature === null || ! Signature::equals(hash_hmac('sha256', $raw, $secret), strtolower(trim($signature)))) {
             throw InvalidSignatureException::forGateway(self::NAME);
         }
 

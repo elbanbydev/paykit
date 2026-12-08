@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Paykit\Gateways\MyFatoorah;
 
+use Paykit\Support\Signature;
+
 /**
  * Verifies the `myfatoorah-signature` header on MyFatoorah webhook v2 events.
  *
@@ -66,7 +68,7 @@ final class MyFatoorahSignature
             return false;
         }
 
-        return hash_equals(self::sign($signedString, $secret), $headerSignature);
+        return Signature::equals(self::sign($signedString, $secret), $headerSignature);
     }
 
     /**

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Paykit\Gateways\Fawry;
 
 use Paykit\Exceptions\InvalidSignatureException;
+use Paykit\Support\Signature;
 
 /**
  * Fawry signs with plain SHA-256, not HMAC: it concatenates bare field values
@@ -96,7 +97,7 @@ final class FawrySignature
             return false;
         }
 
-        return hash_equals(self::notification($payload, $secureKey), strtolower($signature));
+        return Signature::equals(self::notification($payload, $secureKey), strtolower($signature));
     }
 
     /**

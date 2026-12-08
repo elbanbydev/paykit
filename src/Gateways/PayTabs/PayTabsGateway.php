@@ -20,6 +20,7 @@ use Paykit\Exceptions\InvalidPaymentRequestException;
 use Paykit\Exceptions\InvalidSignatureException;
 use Paykit\Exceptions\InvalidWebhookException;
 use Paykit\Idempotency\IdempotentCreation;
+use Paykit\Support\Signature;
 
 /**
  * PayTabs driver: create a hosted payment page, redirect the customer to
@@ -167,7 +168,7 @@ final class PayTabsGateway implements Gateway, SupportsRefunds
             throw InvalidSignatureException::forGateway(self::NAME);
         }
 
-        if (! hash_equals(hash_hmac('sha256', $raw, $serverKey), strtolower(trim($signature)))) {
+        if (! Signature::equals(hash_hmac('sha256', $raw, $serverKey), strtolower(trim($signature)))) {
             throw InvalidSignatureException::forGateway(self::NAME);
         }
 
@@ -369,7 +370,7 @@ final class PayTabsGateway implements Gateway, SupportsRefunds
 
         ksort($fields);
 
-        return hash_equals(hash_hmac('sha256', http_build_query($fields), $serverKey), strtolower(trim($signature)));
+        return Signature::equals(hash_hmac('sha256', http_build_query($fields), $serverKey), strtolower(trim($signature)));
     }
 
     /**

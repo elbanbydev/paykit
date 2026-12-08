@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Paykit\Gateways\Tap;
 
+use Paykit\Support\Signature;
+
 /**
  * Verifies the `hashstring` header on Tap webhook deliveries.
  *
@@ -62,7 +64,7 @@ final class TapSignature
 
         $expected = hash_hmac('sha256', self::signedString($data), $secret);
 
-        return hash_equals($expected, strtolower(trim($headerSignature)));
+        return Signature::equals($expected, strtolower(trim($headerSignature)));
     }
 
     /**

@@ -20,6 +20,7 @@ use Paykit\Exceptions\InvalidPaymentRequestException;
 use Paykit\Exceptions\InvalidSignatureException;
 use Paykit\Exceptions\InvalidWebhookException;
 use Paykit\Idempotency\IdempotentCreation;
+use Paykit\Support\Signature;
 
 /**
  * Tamara driver: buy-now-pay-later checkout across Saudi Arabia, the UAE,
@@ -412,7 +413,7 @@ final class TamaraGateway implements Gateway, SupportsRefunds
 
         $expected = hash_hmac('sha256', $header.'.'.$payload, $secret, true);
 
-        if (! hash_equals($expected, $this->base64UrlDecode($signature))) {
+        if (! Signature::equals($expected, $this->base64UrlDecode($signature))) {
             throw InvalidSignatureException::forGateway(self::NAME);
         }
 

@@ -20,6 +20,7 @@ use Paykit\Exceptions\InvalidPaymentRequestException;
 use Paykit\Exceptions\InvalidSignatureException;
 use Paykit\Exceptions\InvalidWebhookException;
 use Paykit\Idempotency\IdempotentCreation;
+use Paykit\Support\Signature;
 
 /**
  * Stripe driver on hosted Checkout Sessions: create a session, redirect the
@@ -166,7 +167,7 @@ final class StripeGateway implements Gateway, SupportsRefunds
         $matched = false;
 
         foreach ($signatures as $signature) {
-            if (hash_equals($expected, strtolower(trim($signature)))) {
+            if (Signature::equals($expected, strtolower(trim($signature)))) {
                 $matched = true;
                 break;
             }

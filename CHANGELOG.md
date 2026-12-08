@@ -8,6 +8,10 @@ All notable changes to Paykit (called Tahseel up to 0.4.0) are documented here. 
 
 - `tests/Feature/HostileCallbackShapeTest.php`: 26 gateway routes, each posted six hostile shapes (empty body, a body that is not a callback, the signature as an array in the query string, the signature as a header, nulls where values belong, arrays where scalars belong). Every one answers a 4xx and dispatches nothing - the failure it rules out is a 500, which turns an uncaught `TypeError` inside a driver into a stack trace and a gateway retry. The security audit lists it under what was attacked and held, EN and AR.
 
+### Changed
+
+- Every signature comparison in the package - 29 of them across 22 files, in all 26 gateway drivers - now goes through `Paykit\Support\Signature::equals()`, which hashes both sides to a fixed 32 bytes before comparing them with `hash_equals()`. Before, a comparison returned as soon as the two strings had different lengths, so how long an answer took said whether the length of the presented signature was right. Every driver still normalises its input exactly as before: no signature recipe changed, and the 705 tests that existed before this change pass untouched. An empty signature is now never a match, whichever side it is on. `tests/Feature/SecurityAttackTest.php` (I4) fails if `hash_equals()` appears anywhere in `src/` outside the helper, and `tests/Unit/SignatureTest.php` covers the helper itself. The security audit's timing residual risk is closed, EN and AR, and says plainly that this was defence in depth rather than a live hole.
+
 ### Fixed
 
 - The installation section still said Paykit was not on Packagist and told you to add the repository and require `dev-main`. It now gives `composer require elbanbydev/paykit` - verified against Packagist, which serves v0.6.0 and every tag before it - with the VCS route kept for tracking the branch, and it says that `php artisan migrate` creates the manual-transfer tables because the service provider loads the migrations itself.

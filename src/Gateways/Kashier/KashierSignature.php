@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Paykit\Gateways\Kashier;
 
 use Paykit\Exceptions\InvalidSignatureException;
+use Paykit\Support\Signature;
 
 /**
  * Kashier signs webhooks with HMAC-SHA256, keyed with the Payment API Key.
@@ -65,7 +66,7 @@ final class KashierSignature
             return false;
         }
 
-        return hash_equals($expected, strtolower($signature));
+        return Signature::equals($expected, strtolower($signature));
     }
 
     /**
@@ -102,7 +103,7 @@ final class KashierSignature
 
         $expected = hash_hmac('sha256', self::redirectPayload($query), $paymentApiKey);
 
-        return hash_equals($expected, strtolower($signature));
+        return Signature::equals($expected, strtolower($signature));
     }
 
     private static function stringify(mixed $value): string
