@@ -20,6 +20,7 @@ use Paykit\Exceptions\InvalidPaymentRequestException;
 use Paykit\Exceptions\InvalidSignatureException;
 use Paykit\Exceptions\InvalidWebhookException;
 use Paykit\Idempotency\IdempotentCreation;
+use Paykit\Support\Signature;
 
 /**
  * Checkout.com driver (used across MENA from its Dubai hub), built on the
@@ -141,7 +142,7 @@ final class CheckoutComGateway implements Gateway, SupportsRefunds
 
         $expected = hash_hmac('sha256', $raw, $secret);
 
-        if (! hash_equals($expected, strtolower(trim($signature)))) {
+        if (! Signature::equals($expected, strtolower(trim($signature)))) {
             throw InvalidSignatureException::forGateway(self::NAME);
         }
 

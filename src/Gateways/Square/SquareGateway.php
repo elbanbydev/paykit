@@ -20,6 +20,7 @@ use Paykit\Exceptions\InvalidPaymentRequestException;
 use Paykit\Exceptions\InvalidSignatureException;
 use Paykit\Exceptions\InvalidWebhookException;
 use Paykit\Idempotency\IdempotentCreation;
+use Paykit\Support\Signature;
 
 /**
  * Square driver: a Square-hosted payment link, notifications verified as
@@ -246,7 +247,7 @@ final class SquareGateway implements Gateway, SupportsRefunds
             true,
         ));
 
-        if (! is_string($signature) || $signature === '' || ! hash_equals($expected, $signature)) {
+        if (! is_string($signature) || $signature === '' || ! Signature::equals($expected, $signature)) {
             throw InvalidSignatureException::forGateway(self::NAME);
         }
 

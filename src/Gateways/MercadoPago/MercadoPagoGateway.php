@@ -20,6 +20,7 @@ use Paykit\Exceptions\InvalidPaymentRequestException;
 use Paykit\Exceptions\InvalidSignatureException;
 use Paykit\Exceptions\InvalidWebhookException;
 use Paykit\Idempotency\IdempotentCreation;
+use Paykit\Support\Signature;
 
 /**
  * Mercado Pago driver: create a Checkout Pro preference, redirect the
@@ -253,7 +254,7 @@ final class MercadoPagoGateway implements Gateway, SupportsRefunds
 
         $manifest .= 'ts:'.$ts.';';
 
-        if (! hash_equals(hash_hmac('sha256', $manifest, $secret), strtolower(trim($signature)))) {
+        if (! Signature::equals(hash_hmac('sha256', $manifest, $secret), strtolower(trim($signature)))) {
             throw InvalidSignatureException::forGateway(self::NAME);
         }
 

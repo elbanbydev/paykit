@@ -16,6 +16,7 @@ use Paykit\Exceptions\GatewayException;
 use Paykit\Exceptions\InvalidSignatureException;
 use Paykit\Exceptions\InvalidWebhookException;
 use Paykit\Idempotency\IdempotentCreation;
+use Paykit\Support\Signature;
 
 /**
  * Viva.com driver: a Smart Checkout payment order and its signed webhooks.
@@ -166,11 +167,11 @@ final class VivaGateway implements Gateway
         $sha1 = $this->header($headers, 'viva-signature');
 
         if (is_string($sha256) && $sha256 !== '') {
-            if (! hash_equals(hash_hmac('sha256', $raw, $secret), strtolower(trim($sha256)))) {
+            if (! Signature::equals(hash_hmac('sha256', $raw, $secret), strtolower(trim($sha256)))) {
                 throw InvalidSignatureException::forGateway(self::NAME);
             }
         } elseif (is_string($sha1) && $sha1 !== '') {
-            if (! hash_equals(hash_hmac('sha1', $raw, $secret), strtolower(trim($sha1)))) {
+            if (! Signature::equals(hash_hmac('sha1', $raw, $secret), strtolower(trim($sha1)))) {
                 throw InvalidSignatureException::forGateway(self::NAME);
             }
         } else {

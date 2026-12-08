@@ -27,7 +27,7 @@ One improvement came out of the amount-tampering attack rather than a bug: the p
 
 Each line is a test that would fail if the protection disappeared.
 
-**Signature verification.** No signature, an empty signature, a signature made with another secret, a signature from another gateway, a truncated signature, a padded signature and an upper-case Paymob HMAC were all tried. Paymob is read from the `hmac` query parameter only, Kashier from the `x-kashier-signature` header only, Fawry from `messageSignature` in the body, Geidea from `signature` in the body. Putting the signature where the driver does not look is rejected. Every comparison goes through `hash_equals`, so a byte-by-byte timing attack against a correct signature is not available.
+**Signature verification.** No signature, an empty signature, a signature made with another secret, a signature from another gateway, a truncated signature, a padded signature and an upper-case Paymob HMAC were all tried. Paymob is read from the `hmac` query parameter only, Kashier from the `x-kashier-signature` header only, Fawry from `messageSignature` in the body, Geidea from `signature` in the body. Putting the signature where the driver does not look is rejected. Every comparison goes through `Paykit\Support\Signature::equals()`, which hashes both sides to a fixed length before `hash_equals`, so neither a byte-by-byte attack nor a length probe against a correct signature is available.
 
 **Tampering after signing.** A valid Paymob, Kashier, Fawry and Geidea callback was each modified after signing (the amount changed to 1) and re-posted. All four are rejected, because the signature covers the amount.
 
@@ -59,7 +59,7 @@ Stated plainly, because a clean audit report is a lie.
 6. **No antivirus on uploads.** A PDF that is also a malicious document passes the MIME check. Serve proofs with `Content-Disposition: attachment` (which the panel does) and do not render them in the panel's own origin.
 7. **The panel's authority is the application's.** The package asks a Gate ability. Whether that ability is scoped tightly enough (a cashier versus an owner) is the application's decision.
 8. **No live gateway was ever contacted.** Every driver's shape is verified against its own documentation and against a local mock, not against the provider's servers. See [sandboxes.md](sandboxes.md) for what is still unproven.
-9. **Timing.** `hash_equals` is used everywhere, but Paymob and Kashier lower-case the incoming digest first, so the comparison leaks whether the length was right. That is not enough to forge a signature.
+9. **Timing (closed in 0.6.1).** Every comparison now goes through `Paykit\Support\Signature::equals()`, which hashes both sides to a fixed 32 bytes before `hash_equals()`. Neither the length nor the contents of a presented signature change how long the answer takes, so the length leak this item used to describe is gone, and a test scans `src/` so a new driver cannot hand-roll `hash_equals()` again.
 
 ## v0.2.1 additions: second pass
 
@@ -129,6 +129,16 @@ A new, off-by-default log line per callback (`paykit.webhooks.log.enabled`). Wha
 - **What it never writes:** the gateway payload, and anything from it beyond those normalised fields. A callback body can carry cardholder data (Paymob's `source_data.pan`, the card brand, a masked number); a log file is the wrong place for it, and PCI scope grows the moment it lands there. A test posts a real Paymob fixture with the log on and asserts the masked number, the card brand and the payload keys are absent.
 - **No new trust boundary.** The values written are the ones already returned to the gateway in the JSON body and already carried by the dispatched events. The refusal reason comes from exceptions that are built without secrets (see "Secrets" above); a test asserts the HMAC secret does not appear.
 - **Residual risk, stated plainly:** the log now holds references, transaction ids and source addresses, so it inherits the retention and access rules of whatever channel it writes to - that is the application's log, not the package's. Point it at a channel that is not world-readable, and do not ship those lines to a third-party log service whose retention you have not agreed. With the log off (the default) nothing changes.
+
+## Signature comparison consolidation (Dec 8, 2026)
+
+Every signature comparison in the package - 29 of them across 22 files, in all 26 gateway drivers - now goes through `Paykit\Support\Signature::equals()`.
+
+- **What changed:** both sides are hashed with SHA-256 to 32 bytes, then compared with `hash_equals()`. Before, `hash_equals()` returned as soon as the two strings had different lengths, so how long an answer took said whether the length of the presented signature was right. Paymob and Kashier lower-case the incoming digest before comparing, which made that reachable there; the other drivers inherit the fix without changing their own recipes.
+- **What did not change:** every driver still normalises its input exactly as its provider documents (lower-casing hex, trimming, base64 and URL decoding) and compares the same strings it compared before. The 705 tests that existed before this change all pass unchanged, including every per-driver "rejects a bad signature" case; 9 new ones cover the helper and the scan.
+- **One new refusal:** an empty signature is never a match, on either side. Every driver already refused a missing header; this makes a future driver that forgets the check fail closed instead of comparing two empty strings.
+- **Pinned:** `tests/Feature/SecurityAttackTest.php` (I4) scans `src/` and fails if `hash_equals()` appears anywhere but the helper, so the consolidation cannot quietly erode. `tests/Unit/SignatureTest.php` covers the helper: equal, one byte off, truncated, padded, case-different, empty on either side, and a 100 KB input.
+- **Honest scope:** this is defence in depth. The length of a signature is not worth much on its own and no live attack against this package depended on the leak. It is closed because it was the last item on the residual list the package could actually fix.
 
 ## What this audit did not cover
 

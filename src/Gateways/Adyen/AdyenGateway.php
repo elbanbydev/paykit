@@ -20,6 +20,7 @@ use Paykit\Exceptions\InvalidPaymentRequestException;
 use Paykit\Exceptions\InvalidSignatureException;
 use Paykit\Exceptions\InvalidWebhookException;
 use Paykit\Idempotency\IdempotentCreation;
+use Paykit\Support\Signature;
 
 /**
  * Adyen driver: create a Checkout API session, redirect the shopper to
@@ -203,7 +204,7 @@ final class AdyenGateway implements Gateway, SupportsRefunds
 
         $expected = base64_encode(hash_hmac('sha256', $signedPayload, $binaryKey, true));
 
-        if (! hash_equals($expected, $signature)) {
+        if (! Signature::equals($expected, $signature)) {
             throw InvalidSignatureException::forGateway(self::NAME);
         }
     }

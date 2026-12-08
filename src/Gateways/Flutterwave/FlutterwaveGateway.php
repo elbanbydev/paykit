@@ -20,6 +20,7 @@ use Paykit\Exceptions\InvalidPaymentRequestException;
 use Paykit\Exceptions\InvalidSignatureException;
 use Paykit\Exceptions\InvalidWebhookException;
 use Paykit\Idempotency\IdempotentCreation;
+use Paykit\Support\Signature;
 
 /**
  * Flutterwave driver: create a hosted checkout link, redirect the customer
@@ -364,7 +365,7 @@ final class FlutterwaveGateway implements Gateway, SupportsRefunds
 
         $received = $this->header($headers, 'verif-hash');
 
-        if ($received === null || ! hash_equals($secret, $received)) {
+        if ($received === null || ! Signature::equals($secret, $received)) {
             throw InvalidSignatureException::forGateway(self::NAME);
         }
     }

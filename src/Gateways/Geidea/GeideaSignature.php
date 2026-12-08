@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Paykit\Gateways\Geidea;
 
 use Paykit\Exceptions\InvalidSignatureException;
+use Paykit\Support\Signature;
 
 /**
  * Geidea signs with HMAC-SHA256, base64 encoded, over bare concatenated values.
@@ -91,7 +92,7 @@ final class GeideaSignature
             return false;
         }
 
-        return hash_equals(self::callback($order, $apiPassword, $fallbackPublicKey), $signature);
+        return Signature::equals(self::callback($order, $apiPassword, $fallbackPublicKey), $signature);
     }
 
     /**

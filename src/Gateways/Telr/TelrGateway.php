@@ -18,6 +18,7 @@ use Paykit\Exceptions\InvalidPaymentRequestException;
 use Paykit\Exceptions\InvalidSignatureException;
 use Paykit\Exceptions\InvalidWebhookException;
 use Paykit\Idempotency\IdempotentCreation;
+use Paykit\Support\Signature;
 
 /**
  * Telr driver: the hosted payment page, the transaction advice webhook and
@@ -200,7 +201,7 @@ final class TelrGateway implements Gateway
             $string .= ':'.$this->field($payload, $field);
         }
 
-        if (! hash_equals(sha1($string), strtolower(trim($received)))) {
+        if (! Signature::equals(sha1($string), strtolower(trim($received)))) {
             throw InvalidSignatureException::forGateway(self::NAME);
         }
 

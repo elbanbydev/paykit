@@ -20,6 +20,7 @@ use Paykit\Exceptions\InvalidPaymentRequestException;
 use Paykit\Exceptions\InvalidSignatureException;
 use Paykit\Exceptions\InvalidWebhookException;
 use Paykit\Idempotency\IdempotentCreation;
+use Paykit\Support\Signature;
 
 /**
  * Xendit driver: a Payment Session in PAYMENT_LINK mode, the session status
@@ -191,7 +192,7 @@ final class XenditGateway implements Gateway, SupportsRefunds
 
         $received = $this->header($headers, 'x-callback-token');
 
-        if ($received === null || $received === '' || ! hash_equals($token, $received)) {
+        if ($received === null || $received === '' || ! Signature::equals($token, $received)) {
             throw InvalidSignatureException::forGateway(self::NAME);
         }
 

@@ -20,6 +20,7 @@ use Paykit\Exceptions\InvalidPaymentRequestException;
 use Paykit\Exceptions\InvalidSignatureException;
 use Paykit\Exceptions\InvalidWebhookException;
 use Paykit\Idempotency\IdempotentCreation;
+use Paykit\Support\Signature;
 
 /**
  * Klarna driver: a payment session, a hosted payment page built from it,
@@ -218,7 +219,7 @@ final class KlarnaGateway implements Gateway, SupportsRefunds
 
         $received = $query['secret'] ?? null;
 
-        if (! is_string($received) || $received === '' || ! hash_equals($token, $received)) {
+        if (! is_string($received) || $received === '' || ! Signature::equals($token, $received)) {
             throw InvalidSignatureException::forGateway(self::NAME);
         }
 

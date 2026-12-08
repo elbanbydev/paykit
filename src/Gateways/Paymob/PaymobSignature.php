@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Paykit\Gateways\Paymob;
 
 use Paykit\Exceptions\InvalidSignatureException;
+use Paykit\Support\Signature;
 
 /**
  * Paymob does not sign the raw body. It signs a fixed, ordered concatenation
@@ -95,7 +96,7 @@ final class PaymobSignature
             return false;
         }
 
-        return hash_equals($expected, strtolower($hmac));
+        return Signature::equals($expected, strtolower($hmac));
     }
 
     /**

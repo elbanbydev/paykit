@@ -20,6 +20,7 @@ use Paykit\Exceptions\InvalidPaymentRequestException;
 use Paykit\Exceptions\InvalidSignatureException;
 use Paykit\Exceptions\InvalidWebhookException;
 use Paykit\Idempotency\IdempotentCreation;
+use Paykit\Support\Signature;
 
 /**
  * Paystack driver: initialize a transaction, redirect the payer to the
@@ -243,7 +244,7 @@ final class PaystackGateway implements Gateway, SupportsRefunds
         $matched = false;
 
         foreach ($signatures as $signature) {
-            if (hash_equals($expected, strtolower(trim($signature)))) {
+            if (Signature::equals($expected, strtolower(trim($signature)))) {
                 $matched = true;
                 break;
             }
@@ -273,7 +274,7 @@ final class PaystackGateway implements Gateway, SupportsRefunds
             throw ConfigurationException::missing(self::NAME, ['paykit.drivers.paystack.secret_key']);
         }
 
-        if (! hash_equals(hash_hmac('sha512', $raw, $secret), strtolower(trim($signature)))) {
+        if (! Signature::equals(hash_hmac('sha512', $raw, $secret), strtolower(trim($signature)))) {
             throw InvalidSignatureException::forGateway(self::NAME);
         }
     }

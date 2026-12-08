@@ -20,6 +20,7 @@ use Paykit\Exceptions\InvalidPaymentRequestException;
 use Paykit\Exceptions\InvalidSignatureException;
 use Paykit\Exceptions\InvalidWebhookException;
 use Paykit\Idempotency\IdempotentCreation;
+use Paykit\Support\Signature;
 
 /**
  * PayU driver (PayU Global, the European platform at secure.payu.com - not
@@ -234,7 +235,7 @@ final class PayUGateway implements Gateway, SupportsRefunds
             throw InvalidWebhookException::unsupportedType(self::NAME, 'signature algorithm ['.$algorithm.']');
         }
 
-        if (! hash_equals(md5($raw.$secondKey), strtolower($signature))) {
+        if (! Signature::equals(md5($raw.$secondKey), strtolower($signature))) {
             throw InvalidSignatureException::forGateway(self::NAME);
         }
 
