@@ -1,6 +1,7 @@
 <?php
 
 declare(strict_types=1);
+use Paykit\Console\DriverRequirements;
 
 it('passes when every configured driver has its keys', function () {
     $this->artisan('paykit:check')
@@ -76,4 +77,40 @@ it('names the webhook log channel when the log is on', function () {
     $this->artisan('paykit:check')
         ->assertExitCode(0)
         ->expectsOutputToContain('webhook log: on, channel stack');
+});
+
+it('knows every driver it ships, whichever one is the default', function () {
+    foreach (DriverRequirements::names() as $driver) {
+        config()->set('paykit.default', $driver);
+
+        Artisan::call('paykit:check');
+
+        expect(Artisan::output())
+            ->not->toContain('not one of the drivers Paykit ships');
+    }
+});
+
+it('checks a driver added after 0.2.0 as the default gateway', function () {
+    config()->set('paykit.default', 'stripe');
+
+    $this->artisan('paykit:check')
+        ->assertExitCode(0)
+        ->expectsOutputToContain('Every configured driver has the keys it needs.');
+});
+
+it('names the env variable for a non-Egyptian driver that is missing a key', function () {
+    config()->set('paykit.default', 'adyen');
+    config()->set('paykit.drivers.adyen.hmac_key', null);
+
+    $this->artisan('paykit:check')
+        ->assertExitCode(1)
+        ->expectsOutputToContain('ADYEN_HMAC_KEY');
+});
+
+it('asks the manual driver for no keys', function () {
+    config()->set('paykit.default', 'manual');
+
+    $this->artisan('paykit:check')
+        ->assertExitCode(0)
+        ->expectsOutputToContain('no keys needed');
 });
