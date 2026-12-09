@@ -134,7 +134,7 @@ The secret key, public key and HMAC secret belong on the server. Only the public
 php artisan paykit:check
 ```
 
-It prints one row per driver: `ok`, `missing` with the key and the env variable to set, or `not configured` for a driver you never filled in. A driver with no keys at all does not fail the command; the default gateway always has to be complete. It also prints whether the webhook route is enabled and at which path.
+It prints one row per driver, all 27 of them: `ok`, `missing` with the key and the env variable to set, `not configured` for a driver you never filled in, or `no keys needed` for manual transfers. A driver with no keys at all does not fail the command; the default gateway always has to be complete, whichever one it is. It also prints whether the webhook route is enabled, at which path, and whether the webhook log is on.
 
 ### Proving your keys work
 

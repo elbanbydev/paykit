@@ -45,6 +45,12 @@ final class CheckCommand extends Command
             $config = $paykit->configuration($driver);
             $missing = DriverRequirements::missing($driver, $config);
 
+            if ($keys === []) {
+                $rows[] = [$driver, 'no keys needed', ''];
+
+                continue;
+            }
+
             if ($missing === []) {
                 $rows[] = [$driver, 'ok', ''];
 

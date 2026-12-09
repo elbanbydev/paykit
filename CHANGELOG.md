@@ -4,7 +4,9 @@ All notable changes to Paykit (called Tahseel up to 0.4.0) are documented here. 
 
 ## [Unreleased]
 
-Nothing yet.
+### Fixed
+
+- **`paykit:check` rejected 19 of the 27 drivers.** Its key table stopped at the eight drivers that existed in 0.2.0, so an app whose default gateway was Stripe, PayPal, Adyen, Mollie, Square, Xendit or any of the other later drivers got a hard failure saying that gateway was "not one of the drivers Paykit ships" - from the first command the README tells you to run. The table now covers all 27 drivers, with the keys each one actually requires and the environment variable for each, taken from the drivers' own configuration checks rather than a second opinion. `paykit:smoke` uses the same table, so its key check now works for those drivers too. The manual driver reports `no keys needed` instead of being called unconfigured. A test walks every gateway class in `src/Gateways` and fails if one is missing from the table, so the two cannot drift again.
 
 ## [0.6.1] - 2026-12-08
 
