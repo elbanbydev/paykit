@@ -139,7 +139,7 @@ final class SmokeCommand extends Command
 
         $this->newLine();
         $this->line('Nothing was charged: this step only reserves a payment page or a reference number.');
-        $this->line('To prove the whole loop, pay it with a test card or in the sandbox dashboard and watch for the callback at '.$this->webhookUrl($gateway).'.');
+        $this->line('To prove the whole loop, pay it with a test card or in the sandbox dashboard and watch for the callback at '.WebhookUrl::for($gateway).'.');
 
         return self::SUCCESS;
     }
@@ -159,20 +159,5 @@ final class SmokeCommand extends Command
         }
 
         return false;
-    }
-
-    private function webhookUrl(string $gateway): string
-    {
-        if (! (bool) config('paykit.webhooks.enabled', true)) {
-            return '(webhooks are disabled in paykit.webhooks.enabled)';
-        }
-
-        try {
-            return route('paykit.webhook', ['gateway' => $gateway]);
-        } catch (Throwable) {
-            $path = (string) config('paykit.webhooks.path', 'paykit/webhooks/{gateway}');
-
-            return '/'.ltrim(str_replace('{gateway}', $gateway, $path), '/');
-        }
     }
 }

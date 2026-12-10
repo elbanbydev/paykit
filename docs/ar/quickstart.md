@@ -8,10 +8,10 @@
 
 ```bash
 composer require elbanbydev/paykit
-php artisan vendor:publish --tag=paykit-config
+php artisan paykit:install --gateway=paymob
 ```
 
-مفيش مفاتيح افتراضية ولا حسابات تجريبية جوه الباكدج.
+`paykit:install` بينشر الإعداد، وبيعرض عليك تعمل الجداول، وبيطبع متغيّرات البيئة للبوابة دي ومعاها رابط الـ callback اللي تسجّله عندها. مفيش مفاتيح افتراضية ولا حسابات تجريبية جوه الباكدج.
 
 ## 2. الإعداد
 

@@ -8,10 +8,10 @@ A short guide from zero to a first payment. Full details live in the [README](..
 
 ```bash
 composer require elbanbydev/paykit
-php artisan vendor:publish --tag=paykit-config
+php artisan paykit:install --gateway=paymob
 ```
 
-The package ships no default keys and no test accounts.
+`paykit:install` publishes the config, offers to create the tables, and prints the env block for that gateway plus the callback URL to register with it. The package ships no default keys and no test accounts.
 
 ## 2. Configure
 

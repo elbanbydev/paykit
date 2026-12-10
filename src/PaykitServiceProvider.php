@@ -12,6 +12,7 @@ use Illuminate\Foundation\Console\AboutCommand;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
 use Paykit\Console\CheckCommand;
+use Paykit\Console\InstallCommand;
 use Paykit\Console\ManualExpireCommand;
 use Paykit\Console\ManualPruneProofsCommand;
 use Paykit\Console\SmokeCommand;
@@ -87,6 +88,7 @@ final class PaykitServiceProvider extends ServiceProvider
 
             $this->commands([
                 CheckCommand::class,
+                InstallCommand::class,
                 SmokeCommand::class,
                 ManualExpireCommand::class,
                 ManualPruneProofsCommand::class,

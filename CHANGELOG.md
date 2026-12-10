@@ -4,7 +4,9 @@ All notable changes to Paykit (called Tahseel up to 0.4.0) are documented here. 
 
 ## [Unreleased]
 
-Nothing yet.
+### Added
+
+- **`php artisan paykit:install`**, the step that was missing between `composer require` and a working install. It publishes `config/paykit.php` (and leaves an existing file alone unless you pass `--force`), creates the manual-transfer tables, and prints the environment block for the gateway you are starting with - every variable that driver reads, in the order it reads them, with empty values - plus the callback URL to register in that gateway's dashboard and the three commands to run next. `--gateway=` defaults to your configured default gateway and is checked against the 27 drivers Paykit ships before anything is written. It never writes to `.env` and never prints a key: values belong in `.env`, not in a command's output where they land in a shell history. It never runs migrations on its own in production, printing `php artisan migrate --force` instead, because running every migration in an application is the application's call, not a package's; `--no-migrate` skips the question everywhere. `paykit:smoke` now shares the same webhook-URL resolution instead of keeping its own copy. The README installation section, EN and AR, is now this command first and `vendor:publish` as the by-hand route. `tests/Feature/InstallCommandTest.php` covers each of those paths, and `tests/Feature/SmokeCommandAllDriversTest.php` runs `paykit:smoke` against all 27 drivers to prove none of them throws past the command or prints a stack trace at a merchant.
 
 ## [0.6.2] - 2026-12-09
 
