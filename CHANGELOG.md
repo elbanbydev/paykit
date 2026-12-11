@@ -4,7 +4,9 @@ All notable changes to Paykit (called Tahseel up to 0.4.0) are documented here. 
 
 ## [Unreleased]
 
-Nothing yet.
+### Added
+
+- `tests/Feature/ReadmeDriverTableTest.php` pins the README's driver table to the code, in English and Arabic. It fails if a driver Paykit ships has no row in either table, if a row names a driver that no longer exists, if a driver has two rows, if the two tables disagree, or if the three places the README states the count (`Twenty-seven drivers so far`, `all 27 of them`, `الـ 27 كلهم`) stop matching the number of drivers. Nothing here changes behaviour; the reason it exists is that hand-kept lists in this package have drifted from the code twice - `paykit:check`'s key table missed 19 of the 27 drivers, and the README said Paykit was not on Packagist for a release after it was - and the driver table is the one a merchant reads first. A driver added or renamed now breaks the suite until the table follows.
 
 ## [0.7.0] - 2026-12-10
 
