@@ -4,7 +4,9 @@ All notable changes to Paykit (called Tahseel up to 0.4.0) are documented here. 
 
 ## [Unreleased]
 
-Nothing yet.
+### Fixed
+
+- **A currency's minor unit was assumed to be a hundredth, so two kinds of currency were charged the wrong amount.** `Money` multiplied and divided by 100 for every currency it was given. That is right for the piastre, the cent and the halala, and wrong for both ends of ISO 4217. A Kuwaiti dinar amount built the documented way, from the smallest unit, was sent to the gateway ten times too large: 1500 fils is 1.500 KWD and went out as `15.00`. A currency with no minor unit went out a hundred times too large: 1000 yen was sent to Stripe as `100000`. Amounts coming back from a gateway were rounded to hundredths, so a real fils callback stopped matching the amount the order was for and `matchesAmount()` said no on a payment that was correct. The scale now comes from ISO 4217's minor-unit table in `Paykit\Support\Currency`: three decimals for KWD, BHD, OMR, JOD and the other dinars, none for JPY, KRW, VND, CLP and their neighbours, two for everything else. `Money::of()`, `toMinor()`, `toMajor()`, `toDecimalString()`, `format()`, the manual payment label and CSV export, and the drivers that kept their own scale list (Tap's signed-amount formatter, Tabby, Tamara, and MyFatoorah's rounding) all read that one table now. An amount carrying more decimals than its currency has is refused rather than rounded, because a payment that silently becomes a different amount is worse than an exception. `tests/Feature/CurrencyScaleTest.php` follows one amount of each shape to the wire format, and `tests/Unit/MoneyTest.php` pins the parsing. Nothing changes for a two-decimal currency; this is a behaviour change only where the old behaviour was wrong.
 
 ## [0.7.1] - 2026-12-12
 

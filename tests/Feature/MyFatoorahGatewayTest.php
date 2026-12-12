@@ -105,7 +105,9 @@ it('verifies and normalises a signed payment webhook', function () {
         ->and($event->transactionId)->toBe('070727123456781234')
         ->and($event->orderId)->toBe('123456')
         ->and($event->reference)->toBe('ORDER-1042')
-        ->and($event->amount->minor)->toBe(25000)
+        // 250.00 KWD is 250,000 fils: a three-decimal currency, not hundredths.
+        ->and($event->amount->minor)->toBe(250000)
+        ->and($event->amount->toDecimalString())->toBe('250.000')
         ->and($event->amount->currency)->toBe('KWD')
         ->and($event->createdAt)->toBe('2026-12-03T14:05:22.1000000Z');
 });
@@ -133,7 +135,7 @@ it('normalises a three-decimal KWD amount from the signed payload', function () 
 
     $event = Paykit::gateway('myfatoorah')->verifyAndParseWebhook($payload, [], ['myfatoorah-signature' => $signed]);
 
-    expect($event->amount->minor)->toBe(25000)
+    expect($event->amount->minor)->toBe(250000)
         ->and($event->amount->currency)->toBe('KWD');
 });
 
@@ -195,7 +197,7 @@ it('verifies and normalises a signed refund webhook', function () {
         ->and($event->refunded)->toBeTrue()
         ->and($event->transactionId)->toBe('refund-98765')
         ->and($event->orderId)->toBe('123456')
-        ->and($event->amount->minor)->toBe(25000);
+        ->and($event->amount->minor)->toBe(250000);
 });
 
 it('refuses an event code it does not handle', function () {

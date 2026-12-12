@@ -169,7 +169,10 @@ it('formats the signed amount with three decimals for KWD', function () {
     $event = Paykit::gateway('tap')->verifyAndParseWebhook($payload, [], ['hashstring' => $signature]);
 
     expect($event->isSuccessful())->toBeTrue()
-        ->and($event->amount->minor)->toBe(25050)
+        // 250.5 KWD is 250,500 fils, and it stays that exact value: no
+        // rounding to hundredths on the way in.
+        ->and($event->amount->minor)->toBe(250500)
+        ->and($event->amount->toDecimalString())->toBe('250.500')
         ->and($event->amount->currency)->toBe('KWD');
 });
 
