@@ -299,11 +299,20 @@ final class TapGateway implements Gateway, SupportsRefunds
         $currency = is_string($payload['currency'] ?? null) && $payload['currency'] !== '' ? strtoupper($payload['currency']) : 'KWD';
         $value = $payload['amount'] ?? 0;
 
-        // Money holds two decimals; a three-decimal fils value is rounded to
-        // hundredths here, since the package's amount type cannot hold it.
-        $normalized = number_format((float) (is_numeric($value) ? $value : 0), 2, '.', '');
+        // The amount arrives in major units with the currency's own scale:
+        // 250.5 for SAR, 250.500 for KWD. Money reads the scale from the
+        // currency, so a fils amount is no longer rounded to hundredths.
+        if (! is_numeric($value)) {
+            return Money::minor(0, $currency);
+        }
 
-        return Money::of($normalized, $currency);
+        try {
+            return Money::of((string) $value, $currency);
+        } catch (InvalidPaymentRequestException) {
+            // More decimals than the currency has: report no amount rather
+            // than a rounding nobody signed for.
+            return Money::minor(0, $currency);
+        }
     }
 
     /**

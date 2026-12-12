@@ -202,6 +202,8 @@ Retrying a create-payment call with the same `idempotencyKey` is safe: the store
 
 `Money` holds the smallest currency unit. `Money::of('250.00')` and `Money::minor(25000)` are the same amount. Prices are parsed as strings, so `0.1 + 0.2` never turns into 29 piastres by accident.
 
+How many decimals that unit has is the currency's, and it is not always two. The Kuwaiti dinar has three, so `Money::of('1.500', 'KWD')` and `Money::minor(1500, 'KWD')` are the same amount, both sent to the gateway as `1.500`. The yen has none, so `Money::of('1000', 'JPY')` is 1000 yen and Stripe receives `1000`, not `100000`. An amount carrying more decimals than its currency has is refused rather than rounded: a payment that silently becomes a different amount is worse than an exception. The table behind this is ISO 4217's, in `Paykit\Support\Currency`.
+
 ## Receiving the callback
 
 Paykit registers `POST /paykit/webhooks/{gateway}` (change it with `paykit.webhooks.path`). Point Paymob's `notification_url` at `/paykit/webhooks/paymob`.

@@ -10,7 +10,7 @@ vendor/bin/pest --filter=SecurityAttackTest
 
 ## Findings
 
-Six things were wrong. All six are fixed, each with a test that fails if the fix is removed.
+Seven things were wrong. All seven are fixed, each with a test that fails if the fix is removed.
 
 | # | Severity | Finding | Fix |
 | --- | --- | --- | --- |
@@ -20,6 +20,7 @@ Six things were wrong. All six are fixed, each with a test that fails if the fix
 | F-04 | Low | **Control characters in a payment reference.** A reference with a newline was accepted and went into gateway payloads, signatures and logs. | References containing control characters are refused. |
 | F-05 | Low | **Unknown gateway name returned 500.** `POST /paykit/webhooks/not-a-gateway` let Laravel's `InvalidArgumentException` escape, producing a 500 and a stack trace in the log. | It answers 404 with a short JSON body. |
 | F-06 | Low | **The idempotency store could not be replaced.** The manager built it privately, so an application with a Redis-backed queue or a custom store had no way in. | `Paykit\Contracts\IdempotencyStore` is bound in the container as a singleton and can be swapped. |
+| F-07 | High | **A currency's minor unit was assumed to be a hundredth.** `Money` multiplied and divided by 100 for every currency, so a KWD amount built from minor units was sent to the gateway ten times too large (1500 fils, which is 1.500 KWD, went out as `15.00`), and a zero-decimal currency went out a hundred times too large (1000 JPY was sent to Stripe as `100000`). Inbound amounts were rounded to hundredths, so a real fils callback no longer matched the order's amount. | The scale now comes from ISO 4217's minor-unit table in `Paykit\Support\Currency`: 3 decimals for KWD, BHD, OMR, JOD and the other dinars, 0 for JPY, KRW, VND, CLP and their neighbours, 2 for everything else. `Money::of()`, `toMinor()`, `toDecimalString()`, `format()` and the three drivers that kept their own scale list (Tap, Tabby, Tamara, plus MyFatoorah's rounding) all read that one table. An amount with more decimals than its currency has is refused, not rounded. This closes C2 in the threat model. |
 
 One improvement came out of the amount-tampering attack rather than a bug: the package cannot compare a callback's amount with the order, because it does not store orders. What it can do is make the check one line, so `WebhookEvent::matchesAmount(Money $expected)` now exists and the README says to call it before fulfilling anything.
 
@@ -28,6 +29,8 @@ One improvement came out of the amount-tampering attack rather than a bug: the p
 Each line is a test that would fail if the protection disappeared.
 
 **Signature verification.** No signature, an empty signature, a signature made with another secret, a signature from another gateway, a truncated signature, a padded signature and an upper-case Paymob HMAC were all tried. Paymob is read from the `hmac` query parameter only, Kashier from the `x-kashier-signature` header only, Fawry from `messageSignature` in the body, Geidea from `signature` in the body. Putting the signature where the driver does not look is rejected. Every comparison goes through `Paykit\Support\Signature::equals()`, which hashes both sides to a fixed length before `hash_equals`, so neither a byte-by-byte attack nor a length probe against a correct signature is available.
+
+**Currency scale.** A KWD amount of 1.500 was followed from `Money::minor(1500, 'KWD')` to the Tap and MyFatoorah wire formats and back from a signed callback, and a 1000 JPY amount to Stripe's `unit_amount`, in `tests/Feature/CurrencyScaleTest.php`. Each one would have been a payment for ten or a hundred times the money before the scale became the currency's own.
 
 **Tampering after signing.** A valid Paymob, Kashier, Fawry and Geidea callback was each modified after signing (the amount changed to 1) and re-posted. All four are rejected, because the signature covers the amount.
 

@@ -11,6 +11,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Paykit\Data\Money;
 use Paykit\Enums\ManualPaymentStatus;
 use Paykit\Exceptions\ManualPaymentClosedException;
 use Paykit\Exceptions\ManualPaymentNotFoundException;
@@ -68,7 +69,7 @@ final readonly class ManualPanelController
             $query->lazyById(500)->each(function (ManualPayment $p) use ($out): void {
                 fputcsv($out, array_map(self::safeCell(...), [
                     $p->reference, $p->merchant_reference, $p->method, $p->account, $p->status->value,
-                    number_format($p->amount_minor / 100, 2, '.', ''),
+                    Money::minor($p->amount_minor, $p->currency)->toDecimalString(),
                     $p->currency, $p->customer_name, $p->customer_phone, $p->transfer_reference,
                     $p->created_at?->toIso8601String(), $p->decided_at?->toIso8601String(), $p->decided_by,
                 ]), ',', '"', '');

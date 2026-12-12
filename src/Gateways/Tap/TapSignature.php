@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Paykit\Gateways\Tap;
 
+use Paykit\Support\Currency;
 use Paykit\Support\Signature;
 
 /**
@@ -20,14 +21,6 @@ use Paykit\Support\Signature;
  */
 final class TapSignature
 {
-    /** @var array<string, int> ISO 4217 exponent for the currencies Tap lists. */
-    private const DECIMALS = [
-        'KWD' => 3,
-        'BHD' => 3,
-        'OMR' => 3,
-        'JOD' => 3,
-    ];
-
     /**
      * The signed string of a charge, authorize or refund delivery.
      *
@@ -69,7 +62,9 @@ final class TapSignature
 
     /**
      * The amount, decimal-formatted to the currency's scale exactly as the
-     * docs demand: "2.00" for SAR, "2.000" for KWD.
+     * docs demand: "2.00" for SAR, "2.000" for KWD. The scale comes from the
+     * package's one ISO 4217 table, so the signing and the amount type can
+     * never disagree about how many decimals a currency has.
      */
     public static function amount(mixed $value, string $currency): string
     {
@@ -77,7 +72,7 @@ final class TapSignature
             return '';
         }
 
-        return number_format((float) $value, self::DECIMALS[$currency] ?? 2, '.', '');
+        return number_format((float) $value, Currency::exponent($currency), '.', '');
     }
 
     private static function scalar(mixed $value): string

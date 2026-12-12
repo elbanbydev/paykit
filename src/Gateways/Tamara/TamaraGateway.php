@@ -387,9 +387,15 @@ final class TamaraGateway implements Gateway, SupportsRefunds
             return null;
         }
 
-        $scale = in_array($code, ['BHD', 'KWD', 'OMR'], true) ? 3 : 2;
-
-        return Money::minor((int) round(((float) $amount) * (10 ** $scale)), $code);
+        // Tamara sends 2 decimals by default and 3 for the dinars and the
+        // rial; Money reads that scale from the currency rather than keeping
+        // a second copy of the list here. An amount with more decimals than
+        // the currency has is reported as no amount, never rounded.
+        try {
+            return Money::of((string) $amount, $code);
+        } catch (InvalidPaymentRequestException) {
+            return null;
+        }
     }
 
     /**

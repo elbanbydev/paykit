@@ -6,6 +6,7 @@ namespace Paykit\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
+use Paykit\Data\Money;
 use Paykit\Enums\ManualPaymentStatus;
 
 /**
@@ -96,6 +97,6 @@ final class ManualPayment extends Model
      */
     public function amountLabel(): string
     {
-        return sprintf('%d.%02d %s', intdiv($this->amount_minor, 100), $this->amount_minor % 100, $this->currency);
+        return Money::minor($this->amount_minor, $this->currency)->toDecimalString().' '.$this->currency;
     }
 }

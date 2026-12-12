@@ -419,9 +419,15 @@ final class TabbyGateway implements Gateway, SupportsCapture, SupportsRefunds
             return null;
         }
 
-        $minor = (int) round(((float) $amount) * (10 ** ($code === 'KWD' ? 3 : 2)));
-
-        return Money::minor($minor, $code);
+        // The decimal scale is the currency's (2 for AED and SAR, 3 for KWD),
+        // read from one table instead of a hard-coded exception here. An
+        // amount carrying more decimals than the currency has is reported as
+        // no amount rather than rounded into one nobody signed for.
+        try {
+            return Money::of((string) $amount, $code);
+        } catch (InvalidPaymentRequestException) {
+            return null;
+        }
     }
 
     /**
