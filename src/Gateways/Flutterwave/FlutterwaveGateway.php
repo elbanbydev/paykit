@@ -109,6 +109,7 @@ final class FlutterwaveGateway implements Gateway, SupportsRefunds
                 $this->data('create payment', $this->client()->createPayment($this->toPayload($request))),
                 $request,
             ),
+            gateway: self::NAME,
         );
     }
 

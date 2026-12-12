@@ -79,6 +79,7 @@ final class MollieGateway implements Gateway, SupportsRefunds
             $request->idempotencyKey,
             $this->integer('idempotency_ttl', 86400),
             fn (): PaymentSession => $this->toSession($this->client()->createPayment($this->toPayload($request)), $request),
+            gateway: self::NAME,
         );
     }
 

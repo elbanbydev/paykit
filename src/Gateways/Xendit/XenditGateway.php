@@ -125,6 +125,7 @@ final class XenditGateway implements Gateway, SupportsRefunds
                     raw: $body,
                 );
             },
+            gateway: self::NAME,
         );
     }
 

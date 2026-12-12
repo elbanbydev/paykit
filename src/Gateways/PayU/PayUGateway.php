@@ -142,6 +142,7 @@ final class PayUGateway implements Gateway, SupportsRefunds
                     raw: $body,
                 );
             },
+            gateway: self::NAME,
         );
     }
 

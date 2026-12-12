@@ -325,7 +325,9 @@ it('E1 creates one intention for two calls with the same idempotency key', funct
 
 it('E2 refuses a second call while the first is still in flight', function () {
     $store = app(IdempotencyStore::class);
-    $store->claim('key-2', 60);
+    // The claim lives under the gateway's scope, because a key belongs to the
+    // gateway it was used on (see E3 in the threat model).
+    $store->claim('paymob:key-2', 60);
 
     $customer = new Customer(firstName: 'Ahmed', lastName: 'Elbanby', phone: '01070645696', email: 'a@example.com');
     $request = PaymentRequest::make('ORDER-10', Money::of('250.00', 'EGP'), $customer)->withIdempotencyKey('key-2');

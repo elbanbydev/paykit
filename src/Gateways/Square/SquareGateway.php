@@ -129,6 +129,7 @@ final class SquareGateway implements Gateway, SupportsRefunds
                     raw: $body,
                 );
             },
+            gateway: self::NAME,
         );
     }
 

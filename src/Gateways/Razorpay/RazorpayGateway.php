@@ -85,6 +85,7 @@ final class RazorpayGateway implements Gateway, SupportsRefunds
             $request->idempotencyKey,
             $this->integer('idempotency_ttl', 86400),
             fn (): PaymentSession => $this->toSession($this->client()->createPaymentLink($this->toPayload($request)), $request),
+            gateway: self::NAME,
         );
     }
 

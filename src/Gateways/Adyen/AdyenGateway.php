@@ -74,6 +74,7 @@ final class AdyenGateway implements Gateway, SupportsRefunds
                 $this->client()->createSession($this->toPayload($request), $this->idempotencyKey('session', $request->reference)),
                 $request,
             ),
+            gateway: self::NAME,
         );
     }
 

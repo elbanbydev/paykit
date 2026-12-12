@@ -196,7 +196,7 @@ paymob create intention did not get an answer from the gateway (cURL error 28: .
 The request may or may not have been processed: check the gateway dashboard before retrying.
 ```
 
-Retrying a create-payment call with the same `idempotencyKey` is safe: the stored session comes back and the gateway is not called again. Retrying a refund is not safe, because the first attempt may already have moved the money. Paykit never retries by itself.
+Retrying a create-payment call with the same `idempotencyKey` is safe: the stored session comes back and the gateway is not called again. The key is scoped to the gateway, so the same key on a second gateway is a separate payment - a fallback gateway still creates its own session - and the key belongs to the whole application, so a key that comes from a request or a customer needs your own prefix (`user-42:order-1042`) to keep two shoppers' keys apart. Retrying a refund is not safe, because the first attempt may already have moved the money. Paykit never retries by itself.
 
 ### Amounts
 

@@ -103,6 +103,7 @@ final class KlarnaGateway implements Gateway, SupportsRefunds
 
                 return $this->toSession($hpp, $session, $request);
             },
+            gateway: self::NAME,
         );
     }
 

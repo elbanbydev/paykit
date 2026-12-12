@@ -84,6 +84,7 @@ final class PayPalGateway implements Gateway, SupportsCapture, SupportsRefunds
             $request->idempotencyKey,
             $this->integer('idempotency_ttl', 86400),
             fn (): PaymentSession => $this->toSession($this->client()->createOrder($this->toPayload($request)), $request),
+            gateway: self::NAME,
         );
     }
 

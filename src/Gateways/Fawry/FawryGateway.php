@@ -67,6 +67,7 @@ final class FawryGateway implements Gateway, SupportsRefunds, SupportsVoids
             $request->idempotencyKey,
             $this->integer('idempotency_ttl', 86400),
             fn (): PaymentSession => $this->toSession($this->client()->charge($this->toPayload($request)), $request),
+            gateway: self::NAME,
         );
     }
 

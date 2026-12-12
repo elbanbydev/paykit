@@ -58,6 +58,7 @@ final class PaymobGateway implements Gateway, SupportsCapture, SupportsRefunds, 
             $request->idempotencyKey,
             $this->idempotencyTtl(),
             fn (): PaymentSession => $this->toSession($this->client()->createIntention($this->toPayload($request)), $request),
+            gateway: self::NAME,
         );
     }
 

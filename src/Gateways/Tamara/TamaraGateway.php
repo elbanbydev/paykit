@@ -126,6 +126,7 @@ final class TamaraGateway implements Gateway, SupportsRefunds
                     raw: $body,
                 );
             },
+            gateway: self::NAME,
         );
     }
 
