@@ -6,7 +6,12 @@ All notable changes to Paykit (called Tahseel up to 0.4.0) are documented here. 
 
 ### Added
 
+- `tests/Feature/ReadmeLiveTestClaimsTest.php` pins the README's most load-bearing claim - that Kashier and Paymob are the only drivers that ever ran against a real provider - in both directions and in both languages. It fails if a driver's row stops saying whether it was live-tested, if any driver other than those two claims a live run, if a driver that never ran live stops saying so, or if the intro sentence in the README or the quickstart names anyone outside that pair. The live pair lives in one clearly labelled constant in the test, because which drivers have run live is a fact only a person can update; everything else is read from the README itself.
 - `tests/Feature/ReadmeDriverTableTest.php` pins the README's driver table to the code, in English and Arabic. It fails if a driver Paykit ships has no row in either table, if a row names a driver that no longer exists, if a driver has two rows, if the two tables disagree, or if the three places the README states the count (`Twenty-seven drivers so far`, `all 27 of them`, `الـ 27 كلهم`) stop matching the number of drivers. Nothing here changes behaviour; the reason it exists is that hand-kept lists in this package have drifted from the code twice - `paykit:check`'s key table missed 19 of the 27 drivers, and the README said Paykit was not on Packagist for a release after it was - and the driver table is the one a merchant reads first. A driver added or renamed now breaks the suite until the table follows.
+
+### Changed
+
+- **The driver table now states each driver's live-testing status on its own row**, English and Arabic. It said so for 22 of the 27 rows; Fawry, Geidea, Paymob, Kashier and the manual driver left it to the blockquote above the table or to their own section, so a merchant scanning the table could not tell which drivers had never been run against the real service - including two of them, Fawry and Geidea, whose rows read as if they had. Every row now ends with one of three statuses: `run against the real service in test mode`, `fixture-tested only, no live run yet`, or `exercised by the test suite only` for the manual driver. What each driver supports is unchanged.
 
 ## [0.7.0] - 2026-12-10
 
