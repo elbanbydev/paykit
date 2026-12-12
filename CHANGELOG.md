@@ -4,6 +4,10 @@ All notable changes to Paykit (called Tahseel up to 0.4.0) are documented here. 
 
 ## [Unreleased]
 
+Nothing yet.
+
+## [0.7.1] - 2026-12-12
+
 ### Added
 
 - `tests/Feature/ReadmeLiveTestClaimsTest.php` pins the README's most load-bearing claim - that Kashier and Paymob are the only drivers that ever ran against a real provider - in both directions and in both languages. It fails if a driver's row stops saying whether it was live-tested, if any driver other than those two claims a live run, if a driver that never ran live stops saying so, or if the intro sentence in the README or the quickstart names anyone outside that pair. The live pair lives in one clearly labelled constant in the test, because which drivers have run live is a fact only a person can update; everything else is read from the README itself.
