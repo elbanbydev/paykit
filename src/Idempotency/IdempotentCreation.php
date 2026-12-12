@@ -18,6 +18,12 @@ use Throwable;
  * first, and only the request that wins the claim reaches the gateway. The
  * loser waits for the winner's session, and if it never appears it is told so
  * rather than being allowed to create a second payment.
+ *
+ * The key is scoped to the gateway it was used on. A merchant who retries a
+ * failed payment on a second gateway reuses the same key on purpose, and an
+ * unscoped store would hand back the first gateway's session - a Stripe
+ * redirect for a payment the application thinks it made through Paymob, and no
+ * payment at all through the gateway it asked for.
  */
 final class IdempotentCreation
 {
@@ -32,14 +38,18 @@ final class IdempotentCreation
 
     /**
      * @param  Closure(): PaymentSession  $create
+     * @param  string|null  $gateway  The driver the key belongs to, so the same
+     *                                key on another gateway is a different payment.
      *
      * @throws ConcurrentPaymentException
      */
-    public static function run(?IdempotencyStore $store, ?string $key, int $ttl, Closure $create): PaymentSession
+    public static function run(?IdempotencyStore $store, ?string $key, int $ttl, Closure $create, ?string $gateway = null): PaymentSession
     {
         if ($store === null || $key === null || trim($key) === '') {
             return $create();
         }
+
+        $key = self::scope($key, $gateway);
 
         $cached = $store->get($key);
 
@@ -72,5 +82,17 @@ final class IdempotentCreation
         $store->put($key, $session, $ttl);
 
         return $session;
+    }
+
+    /**
+     * The key the store actually holds: the gateway, then the merchant's key.
+     * A driver that names no gateway keeps the bare key, which is what a
+     * custom driver registered through Paykit::extend() would get.
+     */
+    private static function scope(string $key, ?string $gateway): string
+    {
+        $gateway = $gateway === null ? '' : trim($gateway);
+
+        return $gateway === '' ? $key : $gateway.':'.$key;
     }
 }

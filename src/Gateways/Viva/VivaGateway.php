@@ -138,6 +138,7 @@ final class VivaGateway implements Gateway
                     raw: $body,
                 );
             },
+            gateway: self::NAME,
         );
     }
 

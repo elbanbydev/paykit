@@ -132,6 +132,7 @@ final class TabbyGateway implements Gateway, SupportsCapture, SupportsRefunds
                     raw: $body,
                 );
             },
+            gateway: self::NAME,
         );
     }
 
