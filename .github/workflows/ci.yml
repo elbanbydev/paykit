@@ -32,11 +32,24 @@ jobs:
       - name: Install dependencies
         run: composer update --prefer-dist --no-interaction --no-progress
 
-      - name: Check formatting
-        run: vendor/bin/pint --test
-
       - name: Static analysis
         run: vendor/bin/phpstan analyse --no-progress
 
       - name: Tests
         run: vendor/bin/pest
+
+  lint:
+    name: Formatting
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          coverage: none
+          tools: pint
+
+      - name: Check formatting
+        run: pint --test

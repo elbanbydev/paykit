@@ -86,7 +86,6 @@
     },
     "require-dev": {
         "larastan/larastan": "^2.9 || ^3.0",
-        "laravel/pint": "^1.13",
         "orchestra/testbench": "^9.0 || ^10.0",
         "pestphp/pest": "^2.34 || ^3.0"
     },
