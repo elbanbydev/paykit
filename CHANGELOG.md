@@ -4,6 +4,14 @@ All notable changes to Paykit (called Tahseel up to 0.4.0) are documented here. 
 
 ## [Unreleased]
 
+### Added
+
+- `tests/Feature/ReadmeCapabilityClaimsTest.php` holds the driver table's Refund / void and Capture columns to the code, in both directions and both languages. A driver declares refund, void and capture support by implementing `SupportsRefunds`, `SupportsVoids` or `SupportsCapture`; the test builds each driver from the real manager, compares what it declares with what its row says, and fails if a driver claims a capability it does not have or loses a claim it does. It cannot check the words a driver uses to describe how a refund or a capture behaves - only that the yes/no is right.
+
+### Changed
+
+- **The Capture column now says "no capture" on the drivers that have none.** Ten of them described how they confirm a payment's status - `server-side fetchPaymentStatus() after the return`, `placeOrder() after the customer authorises`, and so on - without ever saying that the driver does not implement capture at all, which is a column a merchant reads to decide whether they can take the money in two steps. Each of those rows now starts with `no capture:`, English and Arabic. Paymob, PayPal and Tabby, the three that do implement it, are unchanged.
+
 ### Fixed
 
 - **CI went red on PHP 8.2 for every change, and a developer on PHP 8.2 could not install the dev dependencies at all.** `laravel/pint` 1.30.5 and later require PHP 8.3, so `composer update` on the 8.2 job could not resolve; the versions that still support 8.2 are affected by GHSA-x3fj-vxgr-g763 (arbitrary file write outside the project, medium). Rather than pin a formatter with a known advisory into the dev dependencies, Paykit no longer depends on pint: the formatting check moved to its own CI job on PHP 8.5, which installs the current pint, and `composer format` uses a globally installed `pint`. Nothing about the package changed - `require` and the supported PHP range are untouched.
