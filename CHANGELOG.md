@@ -4,6 +4,10 @@ All notable changes to Paykit (called Tahseel up to 0.4.0) are documented here. 
 
 ## [Unreleased]
 
+Nothing yet.
+
+## [0.7.3] - 2026-12-13
+
 ### Added
 
 - `tests/Feature/ReadmeCapabilityClaimsTest.php` holds the driver table's Refund / void and Capture columns to the code, in both directions and both languages. A driver declares refund, void and capture support by implementing `SupportsRefunds`, `SupportsVoids` or `SupportsCapture`; the test builds each driver from the real manager, compares what it declares with what its row says, and fails if a driver claims a capability it does not have or loses a claim it does. It cannot check the words a driver uses to describe how a refund or a capture behaves - only that the yes/no is right.
