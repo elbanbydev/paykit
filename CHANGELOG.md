@@ -2,6 +2,12 @@
 
 All notable changes to Paykit (called Tahseel up to 0.4.0) are documented here. This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- **CI went red on PHP 8.2 for every change, and a developer on PHP 8.2 could not install the dev dependencies at all.** `laravel/pint` 1.30.5 and later require PHP 8.3, so `composer update` on the 8.2 job could not resolve; the versions that still support 8.2 are affected by GHSA-x3fj-vxgr-g763 (arbitrary file write outside the project, medium). Rather than pin a formatter with a known advisory into the dev dependencies, Paykit no longer depends on pint: the formatting check moved to its own CI job on PHP 8.5, which installs the current pint, and `composer format` uses a globally installed `pint`. Nothing about the package changed - `require` and the supported PHP range are untouched.
+
 ## [0.7.2] - 2026-12-12
 
 ### Fixed
