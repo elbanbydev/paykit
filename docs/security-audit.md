@@ -146,6 +146,17 @@ Every signature comparison in the package - 29 of them across 22 files, in all 2
 - **Pinned:** `tests/Feature/SecurityAttackTest.php` (I4) scans `src/` and fails if `hash_equals()` appears anywhere but the helper, so the consolidation cannot quietly erode. `tests/Unit/SignatureTest.php` covers the helper: equal, one byte off, truncated, padded, case-different, empty on either side, and a 100 KB input.
 - **Honest scope:** this is defence in depth. The length of a signature is not worth much on its own and no live attack against this package depended on the leak. It is closed because it was the last item on the residual list the package could actually fix.
 
+## Dependencies and advisories (Dec 14, 2026)
+
+Paykit requires seven `illuminate/*` components and nothing else at runtime. It has no HTTP client of its own: every gateway call goes through Laravel's `Http` facade, which uses Guzzle from the application's dependency tree.
+
+`composer audit --no-dev` against this repository's own lock on Dec 14 reported 13 advisories across three packages: `guzzlehttp/guzzle` (2), `laravel/framework` (9) and `nesbot/carbon` (2).
+
+- **The two Guzzle ones reach Paykit's path.** Below 7.17.4 it misreads response header lines as separate headers; below 7.17.1 it discloses proxy credentials to a tunnelled origin. Paykit reads status codes and bodies from gateway responses through that client, so both matter here. This repository's lock was on 7.17.0 when the check ran.
+- **The framework and Carbon ones are the application's versions to update.** They include validation and URL-generation fixes that no package can apply from inside; Carbon's are CPU-exhaustion paths in date formatting. `composer audit` in the application is the command that finds them, and this audit does not claim otherwise.
+- **What the package does about the Guzzle ones:** `composer.json` now declares a conflict with `guzzlehttp/guzzle` below 7.17.4 and with 8.0.0 up to 8.6.3, so an application that tries to install Paykit beside an affected client gets a resolution error naming the package instead of a silent install. That is a constraint on resolution, not a runtime check: nothing in Paykit inspects the installed Guzzle version when it sends a request.
+- **Honest limit:** Paykit cannot patch its dependencies for the application and does not vendor its own HTTP client to escape them. Keeping the application's dependencies patched stays the application's job.
+
 ## What this audit did not cover
 
 - The host application: whether it marks the order paid, whether it calls `matchesAmount()`, whether it stores keys outside `.env`, whether its own routes leak.
