@@ -6,7 +6,11 @@ All notable changes to Paykit (called Tahseel up to 0.4.0) are documented here. 
 
 Nothing yet.
 
-## [Unreleased]
+## [0.7.4] - 2026-12-14
+
+Nothing yet.
+
+
 
 ### Security
 
