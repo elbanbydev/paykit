@@ -6,6 +6,12 @@ All notable changes to Paykit (called Tahseel up to 0.4.0) are documented here. 
 
 Nothing yet.
 
+## [Unreleased]
+
+### Security
+
+- **`composer.json` now refuses to install beside a Guzzle that misreads response headers.** `composer audit --no-dev` on this repository reported two advisories in the HTTP client every gateway call goes through: below 7.17.4 it treats response header lines as separate headers, and below 7.17.1 it discloses proxy credentials to a tunnelled origin. Paykit reads status codes and bodies from gateway responses through that client, so both reach its path - this repository's own lock was on 7.17.0 when the check ran. The package now declares a conflict with `guzzlehttp/guzzle` below 7.17.4 and with 8.0.0 up to 8.6.3, so an application that tries to install Paykit next to an affected client gets a resolution error naming the package instead of a silent install. It is a constraint on resolution, not a runtime check, and it does not touch the framework and Carbon advisories the same audit reported - those are the application's versions to update. The security audit has a new section on dependencies, English and Arabic, that says all of this including what the package cannot fix.
+
 ## [0.7.3] - 2026-12-13
 
 ### Added
