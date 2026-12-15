@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use Illuminate\Contracts\Console\Kernel;
-use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
 
 /**
  * docs/commands.md is the only page that lists every artisan command the
