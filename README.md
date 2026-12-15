@@ -100,6 +100,8 @@ php artisan paykit:install --gateway=paymob
 
 It publishes `config/paykit.php` and leaves an existing file alone unless you pass `--force`; creates the manual-transfer tables by running `php artisan migrate` after asking you first, which it never does on its own in production (`--no-migrate` skips the question); and prints the environment block for the gateway you named, every variable it needs with an empty value, plus the callback URL to register in that gateway's dashboard. It never writes to `.env` and never prints a secret: copy the block into `.env`, fill it in, and run `php artisan paykit:check`.
 
+Every command the package ships, with its flags and what it exits with, is in [docs/commands.md](docs/commands.md).
+
 To do it by hand instead, `php artisan vendor:publish --tag=paykit-config` publishes the config. The service provider loads the package's migrations itself, so `php artisan migrate` creates the manual-transfer tables. Publish them (`--tag=paykit-migrations`) only if you want to change them.
 
 ## Configuration
