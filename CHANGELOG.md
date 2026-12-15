@@ -6,6 +6,12 @@ All notable changes to Paykit (called Tahseel up to 0.4.0) are documented here. 
 
 Nothing yet.
 
+## [Unreleased]
+
+### Added
+
+- **[docs/commands.md](docs/commands.md), and its Arabic counterpart, list every artisan command the package ships** - what each one does, every flag it takes, what it exits with, when to run it and how to schedule the two that belong on a schedule. Until now each command was documented only where it happened to come up in the README, so `paykit:manual:expire` and `paykit:manual:prune-proofs` had no page of their own and no single place listed all five. The page states what each command does *not* do as well: `paykit:check` reads configuration and cannot tell you whether a key is correct, `paykit:smoke` leaves its payment unfinished, and `paykit:manual:prune-proofs` deletes receipt files but never a payment row. The README links it from the installation section, English and Arabic. `tests/Feature/CommandsDocumentedTest.php` walks `src/Console`, asks the console kernel what is actually registered, and fails if the page and the code disagree in either direction - so a new command cannot ship undocumented and a deleted one cannot stay in the page.
+
 ## [0.7.4] - 2026-12-14
 
 Nothing yet.

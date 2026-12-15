@@ -89,6 +89,8 @@ php artisan paykit:install --gateway=paymob
 
 بينشر `config/paykit.php` ولو الملف موجود بيسيبه زي ما هو إلا لو مرّرت `--force`؛ بيعمل جداول التحويل اليدوي بـ `php artisan migrate` بعد ما يسألك الأول، ومش بيعملها من نفسه في production خالص (`--no-migrate` بيتخطى السؤال)؛ وبيطبع بلوك المتغيّرات للبوابة اللي سمّيتها، كل متغيّر محتاجه بقيمة فاضية، ومعاه رابط الـ callback اللي تسجّله في لوحة البوابة. مش بيكتب في `.env` ومش بيطبع أي سر: انقل البلوك لـ `.env`، املأه، وبعدها `php artisan paykit:check`.
 
+كل أمر الباكدج بيشحنه، بخياراته وبكود الخروج بتاعه، في [commands.md](commands.md).
+
 ولو عايز تعملها بإيدك، `php artisan vendor:publish --tag=paykit-config` بتنشر ملف الإعداد. والـ service provider بيحمّل ملفات الميجريشن بنفسه، فـ `php artisan migrate` بتعمل جداول التحويل اليدوي. وانشرها (`--tag=paykit-migrations`) بس لو عايز تعدّل فيها.
 
 ## الإعداد
