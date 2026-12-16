@@ -6,6 +6,12 @@ All notable changes to Paykit (called Tahseel up to 0.4.0) are documented here. 
 
 Nothing yet.
 
+## [Unreleased]
+
+### Changed
+
+- The security audit's dependencies section now carries the result of a second check, dated, instead of leaving the Dec 14 numbers reading as the current state. `composer audit` in this repository reports no advisories at all on Dec 16, with or without `--no-dev`: a full `composer update` resolved `laravel/framework` 12.77.0, `nesbot/carbon` 3.15.2 and `guzzlehttp/guzzle` 7.19.0, each past the ranges the first run flagged. The section says plainly that this is this repository's own tree and not a statement about a merchant's application, where those versions are still theirs to update. English and Arabic.
+
 ## [0.7.5] - 2026-12-15
 
 Nothing yet.

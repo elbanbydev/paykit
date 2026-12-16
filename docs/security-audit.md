@@ -157,6 +157,8 @@ Paykit requires seven `illuminate/*` components and nothing else at runtime. It 
 - **What the package does about the Guzzle ones:** `composer.json` now declares a conflict with `guzzlehttp/guzzle` below 7.17.4 and with 8.0.0 up to 8.6.3, so an application that tries to install Paykit beside an affected client gets a resolution error naming the package instead of a silent install. That is a constraint on resolution, not a runtime check: nothing in Paykit inspects the installed Guzzle version when it sends a request.
 - **Honest limit:** Paykit cannot patch its dependencies for the application and does not vendor its own HTTP client to escape them. Keeping the application's dependencies patched stays the application's job.
 
+**Checked again on Dec 16, 2026:** the same command in this repository now reports none, with or without `--no-dev`. A full `composer update` resolved `laravel/framework` 12.77.0, `nesbot/carbon` 3.15.2 and `guzzlehttp/guzzle` 7.19.0, each past the ranges the Dec 14 run flagged. That says nothing about your application - it is this repository's own dependency tree, and the framework and Carbon advisories are still fixed only by updating your versions. It is recorded here so the Dec 14 count is not read as the current state.
+
 ## What this audit did not cover
 
 - The host application: whether it marks the order paid, whether it calls `matchesAmount()`, whether it stores keys outside `.env`, whether its own routes leak.
