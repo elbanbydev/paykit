@@ -112,3 +112,55 @@ it('lists no command the package does not ship', function (string $page) {
         expect($registered)->toContain($name);
     }
 })->with(['docs/commands.md', 'docs/ar/commands.md']);
+
+/**
+ * Every markdown file a reader can land on, not just the two commands pages.
+ * A command name in the quickstart or in troubleshooting is prose, and nothing
+ * has ever checked it against the commands that exist.
+ *
+ * The pattern skips `elbanbydev/paykit:dev-main`, which is a package and a
+ * version constraint, not a command.
+ *
+ * @return list<string>
+ */
+function paykitDocumentationFiles(): array
+{
+    $root = dirname(__DIR__, 2);
+
+    $files = [$root.'/README.md'];
+
+    foreach (['/docs/*.md', '/docs/ar/*.md'] as $pattern) {
+        foreach (glob($root.$pattern) ?: [] as $file) {
+            $files[] = $file;
+        }
+    }
+
+    sort($files);
+
+    return $files;
+}
+
+it('mentions no command anywhere in the docs that the package does not ship', function () {
+    $registered = paykitRegisteredCommands();
+    $unknown = [];
+    $scanned = 0;
+
+    foreach (paykitDocumentationFiles() as $file) {
+        $text = (string) file_get_contents($file);
+
+        if (preg_match_all('/(?<![\w\/])paykit:[a-z][a-z:-]*/', $text, $matches) === 0) {
+            continue;
+        }
+
+        $scanned++;
+
+        foreach (array_unique($matches[0]) as $token) {
+            if (! in_array($token, $registered, true)) {
+                $unknown[] = basename($file).': '.$token;
+            }
+        }
+    }
+
+    expect($scanned)->toBeGreaterThan(5)
+        ->and($unknown)->toBe([]);
+});
