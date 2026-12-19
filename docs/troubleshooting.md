@@ -1,6 +1,6 @@
 # Troubleshooting
 
-Real problems this package has met, and what to do about each. If yours is not here, open an issue (no secrets in it, please).
+Real problems this package has met, and what to do about each. If yours is not here, open an issue (no secrets in it, please). Arabic version: [docs/ar/troubleshooting.md](ar/troubleshooting.md).
 
 ## Webhooks
 

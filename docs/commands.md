@@ -1,6 +1,6 @@
 # Commands
 
-Five commands ship with the package. Each one is registered by the service provider, so none of them needs adding to your `Kernel.php`.
+Five commands ship with the package. Each one is registered by the service provider, so none of them needs adding to your `Kernel.php`. Arabic version: [docs/ar/commands.md](ar/commands.md).
 
 ## `php artisan paykit:install`
 

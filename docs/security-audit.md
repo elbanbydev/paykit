@@ -1,6 +1,6 @@
 # Security and logic audit
 
-An attack pass against this package, run the way an outside attacker would: a threat model first ([threat-model.md](threat-model.md)), then tests that try each attack, then a fix and a regression test for everything that broke.
+An attack pass against this package, run the way an outside attacker would: a threat model first ([threat-model.md](threat-model.md)), then tests that try each attack, then a fix and a regression test for everything that broke. Arabic version: [docs/ar/security-audit.md](ar/security-audit.md).
 
 Every attack below is a test in `tests/Feature/SecurityAttackTest.php`. Run them with:
 

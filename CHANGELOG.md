@@ -12,6 +12,17 @@ Nothing yet.
 
 - `tests/Feature/CommandsDocumentedTest.php` now checks every markdown file a reader can land on, not just the two commands pages: the README, `docs/*.md` and `docs/ar/*.md` are scanned for `paykit:` command names and the test fails when one is not a command the package registers. A typo in the quickstart or in troubleshooting was invisible before this - prose is not code, so nothing compiled it. The scan skips `elbanbydev/paykit:dev-main`, which is a package name and a version constraint. Today every mention in every page is a real command, so the test passes on the first run; what it buys is that the next one cannot be wrong.
 
+## [Unreleased]
+
+### Fixed
+
+- **The README told readers the package was at v0.4.0.** Both the English and the Arabic README opened with "Status: v0.4.0, experimental" - three minor releases after that stopped being true, on the first status line a merchant reads, directly under a badge showing the real version. It now says "experimental, and every release so far is 0.x" instead of naming a version that has to be remembered. The same stale line was in `docs/ar/README.md`, fixed there too.
+- **Five of the seven English documentation pages had no link to their Arabic version, and none of the Arabic pages linked back.** A reader on the English troubleshooting page had no way to reach the Arabic one; an Arabic reader had no way back to English. Every page in `docs/` and `docs/ar/` now ends its opening paragraph with a link to its counterpart, and the two READMEs link each other.
+
+### Added
+
+- `tests/Feature/DocsLanguageParityTest.php` holds both halves of that: every English page has an Arabic page with the same name and the other way round, every page links its counterpart, and the READMEs link each other. A page added in one language alone now fails the suite instead of quietly existing in one language only.
+
 ## [0.7.6] - 2026-12-16
 
 Nothing yet.
