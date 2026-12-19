@@ -1,6 +1,6 @@
 # Payment state transitions
 
-Every state a payment can pass through in Paykit, per driver, and what the package does at the edges: late, repeated, out-of-order and contradictory news about money. The normalised states are `pending`, `succeeded`, `failed`, `refunded`, `voided` (`Paykit\Enums\PaymentStatus`).
+Every state a payment can pass through in Paykit, per driver, and what the package does at the edges: late, repeated, out-of-order and contradictory news about money. The normalised states are `pending`, `succeeded`, `failed`, `refunded`, `voided` (`Paykit\Enums\PaymentStatus`). Arabic version: [docs/ar/state-transitions.md](ar/state-transitions.md).
 
 Two guards run before any event reaches your code (`WebhookGuard`):
 

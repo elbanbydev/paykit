@@ -1,6 +1,6 @@
 # Testing against the real sandboxes
 
-The mock in `mock/gateway.php` proves the drivers agree with each other. Only a provider's own sandbox proves they agree with the provider. This page records what each provider publishes about test accounts, checked against their own documentation in November 2026, and what is still unverified.
+The mock in `mock/gateway.php` proves the drivers agree with each other. Only a provider's own sandbox proves they agree with the provider. This page records what each provider publishes about test accounts, checked against their own documentation in November 2026, and what is still unverified. Arabic version: [docs/ar/sandboxes.md](ar/sandboxes.md).
 
 ## Can you get a test account, and what does it cost
 

@@ -1,6 +1,6 @@
 # انتقالات حالة الدفع
 
-كل حالة ممكن تعدي بيها دفعة في Paykit، لكل بوابة، واللي بيحصل عند الأطراف: أخبار متأخرة أو مكررة أو مقلوبة الترتيب أو متناقضة عن الفلوس. الحالات الموحّدة: `pending` و`succeeded` و`failed` و`refunded` و`voided` (`Paykit\Enums\PaymentStatus`).
+كل حالة ممكن تعدي بيها دفعة في Paykit، لكل بوابة، واللي بيحصل عند الأطراف: أخبار متأخرة أو مكررة أو مقلوبة الترتيب أو متناقضة عن الفلوس. الحالات الموحّدة: `pending` و`succeeded` و`failed` و`refunded` و`voided` (`Paykit\Enums\PaymentStatus`). النسخة الإنجليزية: [docs/state-transitions.md](../state-transitions.md).
 
 في حارسين بيشتغلوا قبل ما أي حدث يوصل لكودك (`WebhookGuard`):
 

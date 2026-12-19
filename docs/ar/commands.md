@@ -1,6 +1,6 @@
 # الأوامر
 
-خمس أوامر بتيجي مع الباكدج. كلها الـ service provider بيسجّلها، فمش محتاج تضيف حاجة في `Kernel.php`.
+خمس أوامر بتيجي مع الباكدج. كلها الـ service provider بيسجّلها، فمش محتاج تضيف حاجة في `Kernel.php`. النسخة الإنجليزية: [docs/commands.md](../commands.md).
 
 ## `php artisan paykit:install`
 
