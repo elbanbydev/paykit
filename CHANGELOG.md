@@ -6,13 +6,17 @@ All notable changes to Paykit (called Tahseel up to 0.4.0) are documented here. 
 
 Nothing yet.
 
-## [Unreleased]
+## [0.7.7] - 2026-12-19
+
+Nothing yet.
+
+
 
 ### Added
 
 - `tests/Feature/CommandsDocumentedTest.php` now checks every markdown file a reader can land on, not just the two commands pages: the README, `docs/*.md` and `docs/ar/*.md` are scanned for `paykit:` command names and the test fails when one is not a command the package registers. A typo in the quickstart or in troubleshooting was invisible before this - prose is not code, so nothing compiled it. The scan skips `elbanbydev/paykit:dev-main`, which is a package name and a version constraint. Today every mention in every page is a real command, so the test passes on the first run; what it buys is that the next one cannot be wrong.
 
-## [Unreleased]
+
 
 ### Fixed
 
