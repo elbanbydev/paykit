@@ -6,6 +6,16 @@ All notable changes to Paykit (called Tahseel up to 0.4.0) are documented here. 
 
 Nothing yet.
 
+## [Unreleased]
+
+### Fixed
+
+- **The README described CI as it was before 0.7.3.** It said GitHub Actions "runs the same three checks on PHP 8.2, 8.3, 8.4 and 8.5", which stopped being true when the formatting check moved out of the version matrix into a job of its own: the matrix now runs static analysis and the suite on each version, and formatting runs once on 8.5. Both languages now say that. Nothing about the package changed - the sentence described the build, and the build had moved.
+
+### Added
+
+- `tests/Feature/CiClaimsTest.php` reads `.github/workflows/ci.yml` and holds the README's claims to it: every PHP version in the matrix has to be named in the README, in both languages; the formatting check has to stay a single job outside the matrix; and the matrix job has to keep running the suite and static analysis. Adding a PHP version to CI without documenting it, or moving a check back into the matrix without saying so, now fails the suite.
+
 ## [0.7.7] - 2026-12-19
 
 Nothing yet.
