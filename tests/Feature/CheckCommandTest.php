@@ -114,3 +114,30 @@ it('asks the manual driver for no keys', function () {
         ->assertExitCode(0)
         ->expectsOutputToContain('no keys needed');
 });
+
+it('warns when the webhook route has no throttle', function () {
+    config()->set('paykit.webhooks.enabled', true);
+    config()->set('paykit.webhooks.middleware', []);
+
+    $this->artisan('paykit:check')
+        ->assertExitCode(0)
+        ->expectsOutputToContain('no throttle middleware');
+});
+
+it('stays quiet about throttling when the webhook route has one', function () {
+    config()->set('paykit.webhooks.enabled', true);
+    config()->set('paykit.webhooks.middleware', ['throttle:120,1']);
+
+    $this->artisan('paykit:check')
+        ->assertExitCode(0)
+        ->doesntExpectOutputToContain('no throttle middleware');
+});
+
+it('stays quiet about throttling when webhooks are disabled', function () {
+    config()->set('paykit.webhooks.enabled', false);
+    config()->set('paykit.webhooks.middleware', []);
+
+    $this->artisan('paykit:check')
+        ->assertExitCode(0)
+        ->doesntExpectOutputToContain('no throttle middleware');
+});

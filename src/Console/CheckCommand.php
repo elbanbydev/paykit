@@ -139,6 +139,27 @@ final class CheckCommand extends Command
             }
         }
 
+        // An unthrottled callback route costs a signature hash per rejected
+        // request and nothing caps how many a stranger can send. The README
+        // recommends a throttle; the wording here says why one can be wrong,
+        // because a throttle that is too tight drops real callbacks.
+        if ((bool) config('paykit.webhooks.enabled', true)) {
+            $middleware = config('paykit.webhooks.middleware');
+            $middleware = is_array($middleware) ? $middleware : [];
+
+            $throttled = false;
+
+            foreach ($middleware as $entry) {
+                if (is_string($entry) && stripos($entry, 'throttle') !== false) {
+                    $throttled = true;
+                }
+            }
+
+            if (! $throttled) {
+                $warnings[] = 'The webhook route has no throttle middleware: every rejected callback still costs a signature hash, and nothing limits how many a stranger can send. Add a throttle to paykit.webhooks.middleware if you can size it for your peak callback rate - one that is too tight drops real callbacks.';
+            }
+        }
+
         // A volatile cache store forgets idempotency keys between requests, so
         // a retried checkout would open a second payment at the gateway.
         if ((bool) config('paykit.idempotency.enabled', true)) {
