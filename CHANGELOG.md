@@ -6,6 +6,16 @@ All notable changes to Paykit (called Tahseel up to 0.4.0) are documented here. 
 
 Nothing yet.
 
+## [Unreleased]
+
+### Added
+
+- **`paykit:check` now warns when the webhook route has no throttle at all.** The security audit has listed "the webhook route is not rate limited by default" as residual risk for as long as it has existed, and the answer was a README recommendation nobody was reminded of. The warning says what an unthrottled route costs - a signature hash per rejected request, and no cap on how many a stranger can send - and says in the same breath that a throttle has to be sized for the merchant's own peak, because one that is too tight drops real callbacks. It stays a warning: it never fails the command, and it is silent when `paykit.webhooks.enabled` is off. README, quickstart and the audit's residual-risk item, English and Arabic, say so.
+
+### Fixed
+
+- The residual-risk list in the security audit had its last two items in the wrong order: 10 appeared before 9. Both languages now read 1 to 10.
+
 ## [0.7.8] - 2026-12-20
 
 Nothing yet.
