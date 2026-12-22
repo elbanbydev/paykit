@@ -33,7 +33,7 @@ PAYMOB_REDIRECTION_URL=https://your-app.test/checkout/done
 php artisan paykit:check
 ```
 
-بيطبع سطر لكل درايفر: `ok`، أو `missing` مع المفتاح الناقص واسم متغير البيئة. وبيحذّر كمان من الإعدادات غير الآمنة (روابط HTTP عادية، مخزن idempotency مؤقت، إيصالات على disk عام، وراوت webhook من غير throttle).
+بيطبع سطر لكل درايفر: `ok`، أو `missing` مع المفتاح الناقص واسم متغير البيئة. وبيحذّر كمان من الإعدادات غير الآمنة (روابط HTTP عادية، مخزن idempotency أو dedupe مؤقت، إيصالات على disk عام، وراوت webhook من غير throttle).
 
 ## 3. أول دفعة
 

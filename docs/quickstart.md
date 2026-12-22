@@ -33,7 +33,7 @@ Each gateway has its own section in `config/paykit.php` with exactly what it nee
 php artisan paykit:check
 ```
 
-It prints one line per driver: `ok`, or `missing` with the key and its environment variable. It also warns about unsafe setups (plain-HTTP URLs, a volatile idempotency cache store, receipts on a public disk, a webhook route with no throttle).
+It prints one line per driver: `ok`, or `missing` with the key and its environment variable. It also warns about unsafe setups (plain-HTTP URLs, a volatile idempotency or webhook dedupe cache store, receipts on a public disk, a webhook route with no throttle).
 
 ## 3. First payment
 

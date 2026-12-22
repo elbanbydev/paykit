@@ -172,6 +172,25 @@ final class CheckCommand extends Command
             }
         }
 
+        // Webhook deduplication and ordering live in the same kind of store, and
+        // a store that forgets between requests means neither one works: a
+        // repeated callback is dispatched again, an old one overwrites newer
+        // state. Same failure the idempotency warning describes, different
+        // consequence.
+        $webhooks = (array) config('paykit.webhooks', []);
+        $dedupe = (bool) ($webhooks['deduplicate'] ?? true);
+        $ordering = (bool) ($webhooks['ordering'] ?? true);
+
+        if ((bool) ($webhooks['enabled'] ?? true) && ($dedupe || $ordering)) {
+            $store = $webhooks['store'] ?? null;
+            $store = is_string($store) && $store !== '' ? $store : (string) config('cache.default');
+            $driver = config('cache.stores.'.$store.'.driver');
+
+            if (in_array($driver, ['array', 'null'], true)) {
+                $warnings[] = sprintf('Webhook deduplication and ordering use the [%s] cache store, which forgets between requests: a repeated callback would be dispatched again and an old one could overwrite newer state. Point paykit.webhooks.store at a persistent store.', $store);
+            }
+        }
+
         // Receipts on the public disk are downloadable by anyone who guesses the path.
         $manual = (array) config('paykit.drivers.manual', []);
         if ((bool) ($manual['enabled'] ?? true)) {

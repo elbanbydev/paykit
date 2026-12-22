@@ -6,6 +6,12 @@ All notable changes to Paykit (called Tahseel up to 0.4.0) are documented here. 
 
 Nothing yet.
 
+## [Unreleased]
+
+### Added
+
+- **`paykit:check` now warns when webhook deduplication and ordering sit on a cache store that forgets between requests.** The audit lists "dedupe and ordering need a shared cache" as residual risk, and the `array` and `null` stores are the case where neither works at all: a repeated callback is dispatched again and an old one can overwrite newer state. The warning names the store, says what breaks, and points at `paykit.webhooks.store`. It stays a warning, it is silent when webhooks are off, and it is silent when both `deduplicate` and `ordering` are turned off. The multi-server `file` case stays documented rather than warned about, because a command cannot see how many servers an application runs - the audit says so.
+
 ## [0.8.0] - 2026-12-21
 
 Nothing yet.
