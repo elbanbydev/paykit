@@ -141,3 +141,33 @@ it('stays quiet about throttling when webhooks are disabled', function () {
         ->assertExitCode(0)
         ->doesntExpectOutputToContain('no throttle middleware');
 });
+
+it('warns when webhook deduplication sits on a volatile cache store', function () {
+    config()->set('cache.stores.volatile', ['driver' => 'array']);
+    config()->set('paykit.webhooks.store', 'volatile');
+    config()->set('paykit.webhooks.deduplicate', true);
+
+    $this->artisan('paykit:check')
+        ->assertExitCode(0)
+        ->expectsOutputToContain('Webhook deduplication and ordering use the [volatile] cache store');
+});
+
+it('stays quiet about webhook deduplication on a persistent store', function () {
+    config()->set('cache.stores.durable', ['driver' => 'database']);
+    config()->set('paykit.webhooks.store', 'durable');
+
+    $this->artisan('paykit:check')
+        ->assertExitCode(0)
+        ->doesntExpectOutputToContain('Webhook deduplication and ordering use');
+});
+
+it('stays quiet about webhook deduplication when both guards are off', function () {
+    config()->set('cache.stores.volatile', ['driver' => 'array']);
+    config()->set('paykit.webhooks.store', 'volatile');
+    config()->set('paykit.webhooks.deduplicate', false);
+    config()->set('paykit.webhooks.ordering', false);
+
+    $this->artisan('paykit:check')
+        ->assertExitCode(0)
+        ->doesntExpectOutputToContain('Webhook deduplication and ordering use');
+});
