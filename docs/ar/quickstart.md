@@ -85,6 +85,8 @@ Event::listen(function (PaymentSucceeded $event) {
 - `Paykit\Events\PaymentSucceeded` — الدفع نجح.
 - `Paykit\Events\PaymentFailed` — الدفع فشل أو اترفض.
 
+**اتأكد من المبلغ قبل ما تسلّم.** `$event->event->matchesAmount(new Money($order->total_minor, $order->currency))` بتقارن المبلغ والعملة بأوردرك إنت. أي callback بمبلغ أوردر تاني بيعدّي التوقيع؛ لكن مابيعدّيش الشيك ده. وPaykit مابيخزّنش أوردرات، فمفيش حد تاني يقدر يعمل المقارنة دي بدالك.
+
 `redirection_url` اللي العميل بيرجع عليها **مش موقّعة** وأي حد يقدر يفتحها: ماتحدّثش حالة الأوردر منها أبدًا، الحالة بتتغير من الـ webhook المتحقق منه بس.
 
 ## 5. فودافون كاش وإنستاباي (درايفر manual)

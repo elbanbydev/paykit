@@ -6,6 +6,16 @@ All notable changes to Paykit (called Tahseel up to 0.4.0) are documented here. 
 
 Nothing yet.
 
+## [Unreleased]
+
+### Fixed
+
+- **The README's callback section never told anyone to compare the amount.** `matchesAmount()` existed and was mentioned in exactly one place - the security audit - while the README and the quickstart both showed a `PaymentSucceeded` listener that reads `$event->event->amount->minor` and marks the order paid. A merchant following that example fulfils whatever amount the callback carries. The signature proves the callback came from the gateway; it does not prove the amount is the one the order expects, and the package stores no orders, so that comparison is the one check only the application can make. Both pages, English and Arabic, now show it as a step of their own, with `matchesAmount()` comparing the minor amount and the currency together and what to do on a mismatch - fulfil nothing and look at it.
+
+### Added
+
+- `tests/Feature/AmountCheckDocumentedTest.php` fails if a rewrite drops that advice from the README or the quickstart in either language, so the one check the package cannot make for you cannot quietly stop being documented.
+
 ## [0.8.1] - 2026-12-22
 
 Nothing yet.

@@ -85,6 +85,8 @@ Event::listen(function (PaymentSucceeded $event) {
 - `Paykit\Events\PaymentSucceeded` - the payment succeeded.
 - `Paykit\Events\PaymentFailed` - the payment failed or was rejected.
 
+**Compare the amount before you fulfil.** `$event->event->matchesAmount(new Money($order->total_minor, $order->currency))` checks the amount and the currency against your own order. A callback for a different order's amount passes the signature; it does not pass this. Paykit stores no orders, so nobody else can make that comparison for you.
+
 The `redirection_url` the customer lands on is **not signed** and anyone can open it: never update an order from it; state changes come only from the verified webhook.
 
 ## 5. Vodafone Cash and InstaPay (the manual driver)
