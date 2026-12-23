@@ -237,6 +237,27 @@ Event::listen(function (PaymentSucceeded $event) {
 | `PaymentRefunded` | `is_refunded: true`. |
 | `PaymentVoided` | `is_voided: true`. |
 
+### Check the amount before you fulfil
+
+The signature proves the callback came from the gateway. It does not prove the amount is the one your order expects: a stale order, a price that changed after checkout, or a callback for a different order's reference all pass the signature check. Paykit stores no orders, so this is the one check it cannot make for you.
+
+```php
+use Paykit\Data\Money;
+
+Event::listen(function (PaymentSucceeded $event) {
+    $order = Order::where('reference', $event->event->reference)->firstOrFail();
+
+    if (! $event->event->matchesAmount(new Money($order->total_minor, $order->currency))) {
+        // Not the amount you asked for. Do not fulfil it; put it in front of a human.
+        return;
+    }
+
+    $order->markPaid($event->event->transactionId);
+});
+```
+
+`matchesAmount()` compares the minor amount and the currency together, because `25000 EGP` and `25000 KWD` are not the same money. It returns a boolean and changes nothing: what you do with a mismatch is your decision, and the honest default is to fulfil nothing and look at it.
+
 ### Duplicates and out-of-order callbacks
 
 Gateways retry. Paymob retries a callback until it gets a `200`, Kashier and Fawry do the same, so the same transaction will reach you more than once. Paykit handles that before any event fires:
