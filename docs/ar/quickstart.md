@@ -89,7 +89,32 @@ Event::listen(function (PaymentSucceeded $event) {
 
 `redirection_url` اللي العميل بيرجع عليها **مش موقّعة** وأي حد يقدر يفتحها: ماتحدّثش حالة الأوردر منها أبدًا، الحالة بتتغير من الـ webhook المتحقق منه بس.
 
-## 5. فودافون كاش وإنستاباي (درايفر manual)
+## 5. الاسترداد
+
+الاسترداد بيمشي على نفس الدرايفر اللي خد الدفعة، ومتوجّه بالمعرّف اللي الدرايفر إداهولك: الـ transaction id اللي جه في الـ callback، أو الـ order id اللي جه مع الجلسة.
+
+```php
+use Paykit\Data\Money;
+use Paykit\Data\RefundRequest;
+
+// الدفعة كلها: من غير مبلغ.
+$result = Paykit::refund(RefundRequest::forTransaction($event->event->transactionId));
+
+// جزء منها: مبلغ بأصغر وحدة، وبنفس العملة.
+$result = Paykit::refund(RefundRequest::forTransaction(
+    $event->event->transactionId,
+    Money::of('50.00', 'EGP'),
+));
+
+$result->succeeded();   // خلص عند البوابة
+$result->pending();     // اتقبل، والبوابة هتأكده بعدين
+```
+
+- **من غير مبلغ يعني الدفعة كلها.** الاسترداد الجزئي محتاج مبلغ، وPaykit مابيحطش سقف من عنده: البوابة بترفض أي مبلغ أكبر من الباقي من الدفعة، والرفض ده بيرجع `GatewayException` ومعاها رسالة البوابة نفسها.
+- **بوابات كتير بترد الاسترداد آسنكرون.** `pending()` إجابة حقيقية مش فشل: البوابة بتأكد استلام الاسترداد وبعدين تأكده، والتأكيد بيوصل كـ `PaymentRefunded` على الـ webhook. اتعامل مع الاسترداد الـ pending على إنه مش خلص ولسه مافشلش.
+- **مش كل الدرايفرات بتسترد.** `Paykit::refund()` بيرمي `UnsupportedOperationException` لو الدرايفر مايعرفش يسترد، بدل ما يدّعي. جدول الدرايفرات في [README](README.md) بيقول مين يقدر، والدرايفر اليدوي مش واحد منهم - الرجوع في تحويل اتقبل حاجة هو مش بيعملها.
+
+## 6. فودافون كاش وإنستاباي (درايفر manual)
 
 مفيش محفظة مصرية بتنشر API تجار معلن، فالدرايفر ده بيعمل الجزء اليدوي صح:
 
@@ -97,22 +122,23 @@ Event::listen(function (PaymentSucceeded $event) {
 2. العميل بيحوّل المبلغ بالظبط وبيرفع صورة الإيصال على راوت الإثبات.
 3. حد من فريقك بيراجع من **اللوحة** (`/paykit/manual/panel`) ويوافق أو يرفض. الموافقة بتطلق نفس `PaymentSucceeded` بتاع البوابات.
 
-الدرايفر ده محتاج migration:
+الدرايفر ده محتاج الجدولين بتوعه. `paykit:install` بيعملهم، و`php artisan migrate` بتعمل نفس الحاجة بإيدك - الـ service provider بيحمّل ملفات الميجريشن بنفسه. وانشرهم (`--tag=paykit-migrations`) بس لو عايز تعدّل فيهم.
 
-```bash
-php artisan vendor:publish --tag=paykit-migrations
-php artisan migrate
-```
-
-واللوحة **مقفولة افتراضيًا**: الراوتات بتتسجل بس لو حددت `panel.ability` في الإعداد، وكل طلب لازم يعدي الـ Gate ability ده:
+واللوحة **مقفولة افتراضيًا**: راوتاتها بتتسجل بس لما `panel.ability` يسمّي Gate ability، وكل طلب لازم يعدي الـ ability دي. إنك تعرّف الـ gate مش كفاية - لازم تسمّيها كمان:
 
 ```php
 Gate::define('manage-payments', fn ($user) => $user->is_admin);
 ```
 
+```env
+PAYKIT_MANUAL_PANEL_ABILITY=manage-payments
+```
+
+لو سيبتها فاضية، راوتات اللوحة مش بتتسجل خالص، وده الفشل اللي بيبان كأنه 404 من غير تفسير. و`php artisan paykit:install --gateway=manual` بيطبع نفس التحذير.
+
 محدش يقدر يغيّر المبلغ من الفورم، والإيصالات على disk خاص مبتتعرضش من URL عام.
 
-## 6. لو حاجة مش واضحة
+## 7. لو حاجة مش واضحة
 
 - الشرح الكامل لكل درايفر وكل إعداد: [README](README.md).
 - نتائج التجربة على sandboxes البوابات بالظبط: [sandboxes.md](sandboxes.md).
