@@ -6,6 +6,21 @@ All notable changes to Paykit (called Tahseel up to 0.4.0) are documented here. 
 
 Nothing yet.
 
+## [Unreleased]
+
+### Added
+
+- **The quickstart now covers refunds.** It went install, configure, first payment, callbacks - and then jumped to the manual driver, so a shop following it to take money had nothing on giving it back. The new step shows `Paykit::refund()` for a full refund and a partial one, says which id addresses it (the transaction id from the callback, or the order id from the session), that `pending()` is a real answer because many gateways confirm asynchronously through `PaymentRefunded`, that Paykit does not cap a partial amount for you and a gateway refuses one larger than what is left, and that a driver which cannot refund throws `UnsupportedOperationException` rather than pretending. English and Arabic.
+
+### Fixed
+
+- **The quickstart's manual-panel step defined the Gate ability and never said it has to be named.** The panel routes register only when `paykit.drivers.manual.panel.ability` names an ability, so a merchant who followed that page exactly - define the gate, done - got a 404 with no explanation. The step now shows `PAYKIT_MANUAL_PANEL_ABILITY=manage-payments` next to the `Gate::define`, says the routes are not registered at all when it is empty, and points at the warning `paykit:install --gateway=manual` already prints. Both languages.
+- The same section said the manual driver "needs a migration" and told you to publish and run one. `paykit:install` creates those tables and the service provider loads the migrations itself, so it now says that and keeps publishing as the optional route it is.
+
+### Added (tests)
+
+- `tests/Feature/QuickstartCoversMoneyPathsTest.php` fails if the quickstart stops documenting refunds in either language, or stops naming the panel ability.
+
 ## [0.8.2] - 2026-12-23
 
 Nothing yet.

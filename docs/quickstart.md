@@ -89,7 +89,32 @@ Event::listen(function (PaymentSucceeded $event) {
 
 The `redirection_url` the customer lands on is **not signed** and anyone can open it: never update an order from it; state changes come only from the verified webhook.
 
-## 5. Vodafone Cash and InstaPay (the manual driver)
+## 5. Refunds
+
+A refund goes through the same driver that took the payment, addressed by the id that driver gave you: the transaction id from the callback, or the order id from the session.
+
+```php
+use Paykit\Data\Money;
+use Paykit\Data\RefundRequest;
+
+// The whole payment: no amount.
+$result = Paykit::refund(RefundRequest::forTransaction($event->event->transactionId));
+
+// Part of it: an amount, in minor units, and the same currency.
+$result = Paykit::refund(RefundRequest::forTransaction(
+    $event->event->transactionId,
+    Money::of('50.00', 'EGP'),
+));
+
+$result->succeeded();   // done at the gateway
+$result->pending();     // accepted, and the gateway confirms later
+```
+
+- **No amount means the whole payment.** A partial refund needs an amount, and Paykit does not cap it for you: a gateway refuses one larger than what is left of the payment, and that refusal comes back as a `GatewayException` carrying the gateway's own message.
+- **Many gateways refund asynchronously.** `pending()` is a real answer, not a failure: the gateway acknowledges the refund and confirms it later, and the confirmation arrives as `PaymentRefunded` on the webhook. Treat a pending refund as neither done nor failed.
+- **Not every driver can refund.** `Paykit::refund()` throws `UnsupportedOperationException` for a driver that cannot, rather than pretending. The driver table in the [README](../README.md) says which ones can, and the manual driver is not one of them - reversing an approved transfer is outside what it does.
+
+## 6. Vodafone Cash and InstaPay (the manual driver)
 
 No Egyptian wallet publishes a merchant API, so this driver does the manual part properly:
 
@@ -97,22 +122,23 @@ No Egyptian wallet publishes a merchant API, so this driver does the manual part
 2. The customer transfers the exact amount and uploads a receipt photo to the proof route.
 3. Someone on your team reviews in the **panel** (`/paykit/manual/panel`) and approves or rejects. Approval raises the same `PaymentSucceeded` the gateways raise.
 
-This driver needs a migration:
+This driver needs its two tables. `paykit:install` creates them, and `php artisan migrate` does the same thing by hand - the service provider loads the package's migrations itself. Publish them (`--tag=paykit-migrations`) only if you want to change them.
 
-```bash
-php artisan vendor:publish --tag=paykit-migrations
-php artisan migrate
-```
-
-The panel is **closed by default**: routes register only when `panel.ability` is set, and every request must pass that Gate ability:
+The panel is **closed by default**: its routes register only when `panel.ability` names a Gate ability, and every request must pass that ability. Defining the gate is not enough - you have to name it too:
 
 ```php
 Gate::define('manage-payments', fn ($user) => $user->is_admin);
 ```
 
+```env
+PAYKIT_MANUAL_PANEL_ABILITY=manage-payments
+```
+
+Leave it empty and the panel routes are not registered at all, which is the failure that looks like a 404 with no explanation. `php artisan paykit:install --gateway=manual` prints the same warning.
+
 Nobody can change an amount from a form, and receipts sit on a private disk, never on a public URL.
 
-## 6. If anything is unclear
+## 7. If anything is unclear
 
 - Every driver and every setting: [README](../README.md).
 - Exact sandbox results per gateway: [sandboxes.md](sandboxes.md).
