@@ -6,6 +6,16 @@ All notable changes to Paykit (called Tahseel up to 0.4.0) are documented here. 
 
 Nothing yet.
 
+## [Unreleased]
+
+### Fixed
+
+- **The Capture section said Paymob was the only driver that could capture, and it is not.** It read "Paymob is the only driver that documents it" and then "every other driver refuses - `Paykit::capture()` raises `UnsupportedOperationException` for Kashier, Fawry and Geidea", naming three drivers as though they were all the rest. `SupportsCapture` is implemented by Paymob, **PayPal** and **Tabby**, the table's own Capture column says so, and the PayPal section already showed a working capture call. A merchant on PayPal or Tabby would have read the section and concluded capture was not available to them. The section now names all three, keeps Paymob's card-authorization limits, and adds what each of the other two does: PayPal captures the whole approved order and refuses an amount rather than silently capturing everything; Tabby takes an optional amount and sends `reference_id: capture-{transactionId}` so a retried capture stays one capture. The remaining 24 drivers are described as the remaining 24, with Square, Klarna and Tamara named as drivers whose capture this package does not wrap. English and Arabic.
+
+### Added
+
+- `tests/Feature/ReadmeCapabilityClaimsTest.php` now holds the prose to the same contracts as the table: every driver that implements `SupportsCapture` has to be named in the section that explains capture, in both languages. The table was pinned and the prose beside it was not, which is how the two came apart.
+
 ## [0.8.3] - 2026-12-24
 
 Nothing yet.

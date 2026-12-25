@@ -343,25 +343,31 @@ $result->succeeded();
 
 ### الكابتشر (capture)
 
-الكابتشر هو النص التاني في دورة auth/capture: الـ authorization بيحجز الفلوس على كارت العميل، والكابتشر هو اللي بينقلها لك. Paymob هو الدرايفر الوحيد اللي موثّق الخطوة دي، وللكارت بس.
+الكابتشر هو النص التاني في دورة auth/capture: الـ authorization بيحجز الفلوس على كارت العميل، والكابتشر هو اللي بينقلها لك. تلات درايفرات بس بتنفّذه - **Paymob** لكروت الـ Auth، و**PayPal** كنداء تاني بعد الموافقة، و**Tabby** بعد ما العميل يتفوّض. وأي درايفر تاني بيرمي `UnsupportedOperationException` لما تنادي `Paykit::capture()`.
 
 ```php
 use Paykit\Data\CaptureRequest;
 use Paykit\Data\Money;
 
-// تحصيل المبلغ المصرّح به كله. الـ id هو transaction id بتاعة الـ auth.
+// تحصيل المبلغ المصرّح به كله.
 $result = Paykit::capture(CaptureRequest::forTransaction('555123456'), 'paymob');
 
-// أو تحصيل جزء منه.
+// أو تحصيل جزء منه، عند الدرايفرات اللي بتاخد مبلغ.
 $result = Paykit::capture(CaptureRequest::forTransaction('555123456', Money::of('100.00')), 'paymob');
 ```
 
-حاجات Paymob مش هيسيبك تعملها:
+**Paymob** بتحصّل authorization بتاعة كارت:
 
-- **الكابتشر للكارت وبس، ولمعاملة Auth.** Paymob موثّق الكابتشر لوسيلة الكارت بنوع معاملة Auth، يعني الدفعة لازم تكون اتعملت على integration متظبّط Auth، مش integration بيع عادي.
+- **الكابتشر للكارت وبس، ولمعاملة Auth.** Paymob موثّق الكابتشر لوسيلة الكارت بنوع معاملة Auth، يعني الدفعة لازم تكون اتعملت على integration متظبط Auth، مش sale عادي.
 - **الكابتشر لازم يحصل قبل ما الـ authorization تنتهي.** الـ authorization حجز له مدة. لو عدّت، مفيش حاجة تتحصّل، والفلوس بترجع للعميل.
 - **الكابتشر الجزئي ما يزيدش عن المبلغ المصرّح به.** حصّل الباقي والـ authorization لسه سارية، أو سيب الباقي يروح.
-- **أي درايفر تاني بيرفض.** `Paykit::capture()` بيرمي `UnsupportedOperationException` على Kashier وفوري وGeidea، لأنهم مش موثّقين خطوة كابتشر.
+- الـ `PAYMOB_API_KEY` الاختياري هو اللي بيخلي الدرايفر يعمل التوكن القصير اللي نداء الكابتشر بياخده.
+
+**PayPal** بتحصّل الأوردر الموافق عليه كله، ومابتاخدش مبلغ: لو مرّرت مبلغ بترمي `InvalidPaymentRequestException` بدل ما تحصّل الكل في سرها. والنداء مكانه على راوت الرجوع، بالـ order id اللي في الـ query - قسم [PayPal](#paypal) بيوضحه.
+
+**Tabby** بتحصّل دفعة متفوّض لها، بمبلغ اختياري، وبتبعت `reference_id` بالشكل `capture-{transactionId}`، فإعادة المحاولة تبقى نفس الكابتشر عند Tabby مش كابتشر تاني.
+
+**وأي درايفر تاني بيرفض.** دول الـ 24 الباقيين: Kashier وفوري وGeidea مش موثّقين خطوة كابتشر أصلاً، وSquare وKlarna وTamara موثّقين واحدة الباكدج مش بيلفّها - وكل قسم منهم بيقول كده.
 
 ## Kashier
 

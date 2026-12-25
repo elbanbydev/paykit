@@ -377,25 +377,31 @@ The details that bite:
 
 ### Capture
 
-Capture is the second half of an auth/capture flow: the authorization holds the money on the customer's card, the capture moves it to you. Paymob is the only driver that documents it, and only for cards.
+Capture is the second half of an auth/capture flow: the authorization holds the money on the customer's card, the capture moves it to you. Three drivers implement it - **Paymob** for card authorizations, **PayPal** as the second call after approval, and **Tabby** after the customer is authorised. Every other driver raises `UnsupportedOperationException` when you call `Paykit::capture()`.
 
 ```php
 use Paykit\Data\CaptureRequest;
 use Paykit\Data\Money;
 
-// Take the whole authorized amount. The id is the auth transaction's id.
+// The whole authorized amount.
 $result = Paykit::capture(CaptureRequest::forTransaction('555123456'), 'paymob');
 
-// Take part of it.
+// Part of it, where the driver takes an amount.
 $result = Paykit::capture(CaptureRequest::forTransaction('555123456', Money::of('100.00')), 'paymob');
 ```
 
-What Paymob will not let you do:
+**Paymob** captures a card authorization:
 
 - **Only a card authorization can be captured.** Paymob documents capture for the card method with the Auth transaction type, so the payment has to be created against an integration configured as Auth, not a normal sale integration.
 - **Capture before the authorization expires.** An authorization is a hold with a deadline. Once it lapses there is nothing left to capture, and the money goes back to the customer.
 - **A partial capture cannot exceed the authorized amount.** Capture the rest while the authorization is still live, or let the remainder go.
-- **Every other driver refuses.** `Paykit::capture()` raises `UnsupportedOperationException` for Kashier, Fawry and Geidea, which document no capture step.
+- The optional `PAYMOB_API_KEY` lets the driver mint the short-lived token the capture call takes.
+
+**PayPal** captures the whole approved order, and takes no amount: passing one throws `InvalidPaymentRequestException` rather than silently capturing everything. The call belongs on the return URL, with the order id from the query - the [PayPal section](#paypal) shows it.
+
+**Tabby** captures an authorised payment, with an optional amount, and sends a `reference_id` of `capture-{transactionId}`, so a retried capture is the same capture at Tabby rather than a second one.
+
+**Every other driver refuses.** That is the other 24: Kashier, Fawry and Geidea document no capture step at all, and Square, Klarna and Tamara document one this package does not wrap - each of their sections says so.
 
 ## Kashier
 
