@@ -26,7 +26,7 @@ const PAYKIT_NO_CAPTURE_MARKERS = ['not implemented', 'not documented', 'not wra
 const PAYKIT_NO_CAPTURE_MARKERS_AR = ['مش مدعوم', 'مش موثّق', 'مش ملفوف', 'مش متغلّف', 'مش منطبق', 'مفيش'];
 
 /**
- * @return array<string, array{refund_void: string, capture: string}>
+ * @return array<string, array{name: string, refund_void: string, capture: string}>
  */
 function paykitReadmeCapabilityCells(string $relative): array
 {
@@ -57,7 +57,7 @@ function paykitReadmeCapabilityCells(string $relative): array
 
         $row = array_map('trim', explode('|', trim($line, '| ')));
 
-        $cells[$match[1]] = ['refund_void' => $row[3], 'capture' => $row[4]];
+        $cells[$match[1]] = ['name' => $row[0], 'refund_void' => $row[3], 'capture' => $row[4]];
     }
 
     return $cells;
@@ -148,4 +148,65 @@ it('marks capture support in the table the way the driver declares it', function
 })->with([
     'english' => ['README.md', PAYKIT_NO_CAPTURE_MARKERS],
     'arabic' => ['docs/ar/README.md', PAYKIT_NO_CAPTURE_MARKERS_AR],
+]);
+
+/**
+ * The table's Capture column and the prose that explains capture disagreed
+ * until Dec 25, 2026: the column said Paymob, PayPal and Tabby, while the
+ * Capture section said "Paymob is the only driver that documents it" and that
+ * "every other driver refuses ... Kashier, Fawry and Geidea" - three drivers
+ * named as if they were all the rest. A merchant on PayPal would read the
+ * section and conclude capture was not available to them.
+ *
+ * This holds the prose to the same contracts the column is held to.
+ */
+function paykitReadmeSection(string $relative, string $heading): string
+{
+    $lines = file(dirname(__DIR__, 2).'/'.$relative, FILE_IGNORE_NEW_LINES);
+
+    if ($lines === false) {
+        throw new RuntimeException('Could not read '.$relative);
+    }
+
+    $text = '';
+    $inside = false;
+
+    foreach ($lines as $line) {
+        if (! $inside) {
+            if (str_starts_with($line, $heading)) {
+                $inside = true;
+            }
+
+            continue;
+        }
+
+        if (str_starts_with($line, '## ')) {
+            break;
+        }
+
+        $text .= $line."\n";
+    }
+
+    return $text;
+}
+
+it('names every driver that can capture in the section that explains capture', function (string $readme, string $heading) {
+    $section = paykitReadmeSection($readme, $heading);
+    $rows = paykitReadmeCapabilityCells($readme);
+    $capabilities = paykitDriverCapabilities();
+
+    expect($section)->not->toBe('');
+
+    foreach ($capabilities as $driver => $supports) {
+        if (! $supports['capture']) {
+            continue;
+        }
+
+        $name = trim(preg_replace('/\s*\(.*\)$/u', '', str_replace('**', '', $rows[$driver]['name'])) ?? '');
+
+        expect($section)->toContain($name);
+    }
+})->with([
+    'english' => ['README.md', '### Capture'],
+    'arabic' => ['docs/ar/README.md', '### الكابتشر'],
 ]);
