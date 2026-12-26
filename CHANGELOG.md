@@ -6,6 +6,12 @@ All notable changes to Paykit (called Tahseel up to 0.4.0) are documented here. 
 
 Nothing yet.
 
+## [Unreleased]
+
+### Added
+
+- **`paykit:check` now warns when the manual panel is registered without the `web` middleware group.** The panel's approve, reject and reopen forms are ordinary POSTs, and without `web` there is no CSRF token on them: a signed-in reviewer could be made to submit one from another site. The audit has listed that as residual risk since the panel existed, with the honest note that the package cannot stop an application from replacing the middleware list - this is the half a command can see. The warning names the middleware actually configured and says what to add. It only fires when the panel is enabled and an ability is named, because without both of those the routes are not registered at all. Warning only, as always: `paykit:check` still exits 0.
+
 ## [0.8.4] - 2026-12-25
 
 Nothing yet.
