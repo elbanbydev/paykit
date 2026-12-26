@@ -171,3 +171,36 @@ it('stays quiet about webhook deduplication when both guards are off', function 
         ->assertExitCode(0)
         ->doesntExpectOutputToContain('Webhook deduplication and ordering use');
 });
+
+it('warns when the manual panel runs without CSRF middleware', function () {
+    config()->set('paykit.drivers.manual.enabled', true);
+    config()->set('paykit.drivers.manual.panel.enabled', true);
+    config()->set('paykit.drivers.manual.panel.ability', 'manage-payments');
+    config()->set('paykit.drivers.manual.panel.middleware', ['api']);
+
+    $this->artisan('paykit:check')
+        ->assertExitCode(0)
+        ->expectsOutputToContain('carry no CSRF token');
+});
+
+it('stays quiet when the manual panel keeps the web group', function () {
+    config()->set('paykit.drivers.manual.enabled', true);
+    config()->set('paykit.drivers.manual.panel.enabled', true);
+    config()->set('paykit.drivers.manual.panel.ability', 'manage-payments');
+    config()->set('paykit.drivers.manual.panel.middleware', ['web']);
+
+    $this->artisan('paykit:check')
+        ->assertExitCode(0)
+        ->doesntExpectOutputToContain('carry no CSRF token');
+});
+
+it('stays quiet about panel CSRF when no ability is named', function () {
+    config()->set('paykit.drivers.manual.enabled', true);
+    config()->set('paykit.drivers.manual.panel.enabled', true);
+    config()->set('paykit.drivers.manual.panel.ability', null);
+    config()->set('paykit.drivers.manual.panel.middleware', ['api']);
+
+    $this->artisan('paykit:check')
+        ->assertExitCode(0)
+        ->doesntExpectOutputToContain('carry no CSRF token');
+});

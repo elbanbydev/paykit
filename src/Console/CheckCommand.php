@@ -201,6 +201,31 @@ final class CheckCommand extends Command
             }
         }
 
+        // The panel's approve, reject and reopen forms are ordinary POSTs. Without
+        // the web group there is no CSRF token on them, so a signed-in reviewer
+        // can be made to submit one from another site - the audit lists that as
+        // residual risk, and this is the half a command can see.
+        if ((bool) ($manual['enabled'] ?? true)) {
+            $panel = is_array($manual['panel'] ?? null) ? $manual['panel'] : [];
+            $ability = $panel['ability'] ?? null;
+
+            if ((bool) ($panel['enabled'] ?? true) && is_string($ability) && trim($ability) !== '') {
+                $middleware = is_array($panel['middleware'] ?? null) ? $panel['middleware'] : ['web'];
+
+                $protected = false;
+
+                foreach ($middleware as $entry) {
+                    if (is_string($entry) && (strtolower($entry) === 'web' || stripos($entry, 'csrf') !== false)) {
+                        $protected = true;
+                    }
+                }
+
+                if (! $protected) {
+                    $warnings[] = sprintf('The manual panel is registered with [%s] middleware and none of it is the web group: its approve, reject and reopen forms carry no CSRF token, so a signed-in reviewer could be made to submit one from another site. Add [web] to paykit.drivers.manual.panel.middleware.', implode(', ', array_map(static fn ($entry): string => is_string($entry) ? $entry : get_debug_type($entry), $middleware)));
+                }
+            }
+        }
+
         return $warnings;
     }
 }
