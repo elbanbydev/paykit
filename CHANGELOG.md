@@ -6,6 +6,16 @@ All notable changes to Paykit (called Tahseel up to 0.4.0) are documented here. 
 
 Nothing yet.
 
+## [Unreleased]
+
+### Fixed
+
+- **Two of `paykit:check`'s warnings named a problem without naming the setting to change.** A gateway URL over plain HTTP said which URL and which driver but not where it is set, and the public-disk warning for manual receipts said "use a private disk" without saying which key. Both now name it - `paykit.drivers.<driver>.<key>` and `paykit.drivers.manual.proof.disk` - so a merchant reading the block in a deploy log knows what to edit without going back to the docs.
+
+### Added
+
+- `tests/Feature/CheckCommandTest.php` now reads all seven warnings as a set: one test configures every problem at once and asserts all seven fire, and another fails if any warning stops naming the setting to change. The warnings were added one at a time, by different sessions, and nothing had ever looked at them together.
+
 ## [0.8.5] - 2026-12-26
 
 Nothing yet.

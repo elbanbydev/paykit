@@ -125,7 +125,7 @@ final class CheckCommand extends Command
                 $url = $config[$key] ?? null;
 
                 if (is_string($url) && $url !== '' && ! str_starts_with($url, 'https://')) {
-                    $warnings[] = sprintf('[%s] %s is not HTTPS (%s): traffic to or from the gateway would travel unencrypted.', $driver, $key, $url);
+                    $warnings[] = sprintf('[%s] %s is not HTTPS (%s): traffic to or from the gateway would travel unencrypted. Fix paykit.drivers.%s.%s.', $driver, $key, $url, $driver, $key);
                 }
             }
         }
@@ -197,7 +197,7 @@ final class CheckCommand extends Command
             $disk = is_array($manual['proof'] ?? null) ? ($manual['proof']['disk'] ?? 'local') : 'local';
 
             if ($disk === 'public') {
-                $warnings[] = 'Manual payment receipts are stored on the [public] disk: customer receipts would be downloadable by URL. Use a private disk.';
+                $warnings[] = 'Manual payment receipts are stored on the [public] disk: customer receipts would be downloadable by URL. Point paykit.drivers.manual.proof.disk at a private disk.';
             }
         }
 
