@@ -1,7 +1,9 @@
 <?php
 
 declare(strict_types=1);
+use Paykit\Console\CheckCommand;
 use Paykit\Console\DriverRequirements;
+use Paykit\PaykitManager;
 
 it('passes when every configured driver has its keys', function () {
     $this->artisan('paykit:check')
@@ -203,4 +205,56 @@ it('stays quiet about panel CSRF when no ability is named', function () {
     $this->artisan('paykit:check')
         ->assertExitCode(0)
         ->doesntExpectOutputToContain('carry no CSRF token');
+});
+
+/**
+ * A warning a merchant cannot act on is noise. These are added one at a time,
+ * by different sessions, so nothing has ever read them as a set - and two of
+ * them named the problem without naming the setting to change.
+ *
+ * @return list<string>
+ */
+function paykitAllCheckWarnings(): array
+{
+    config()->set('paykit.drivers.fawry.base_url', 'http://www.atfawry.com');
+    config()->set('app.url', 'http://shop.example');
+    app()->detectEnvironment(static fn (): string => 'production');
+
+    config()->set('paykit.webhooks.enabled', true);
+    config()->set('paykit.webhooks.middleware', []);
+    config()->set('paykit.webhooks.store', 'volatile');
+
+    config()->set('paykit.idempotency.enabled', true);
+    config()->set('paykit.idempotency.store', 'volatile');
+
+    config()->set('cache.stores.volatile', ['driver' => 'array']);
+
+    config()->set('paykit.drivers.manual.enabled', true);
+    config()->set('paykit.drivers.manual.proof.disk', 'public');
+    config()->set('paykit.drivers.manual.panel.enabled', true);
+    config()->set('paykit.drivers.manual.panel.ability', 'manage-payments');
+    config()->set('paykit.drivers.manual.panel.middleware', ['api']);
+
+    $command = new CheckCommand;
+    $command->setLaravel(app());
+
+    $warnings = (new ReflectionMethod($command, 'warnings'))->invoke($command, app(PaykitManager::class));
+
+    return array_values($warnings);
+}
+
+it('fires every warning it has when everything is wrong at once', function () {
+    expect(paykitAllCheckWarnings())->toHaveCount(7);
+});
+
+it('names the setting to change in every warning', function () {
+    $unactionable = [];
+
+    foreach (paykitAllCheckWarnings() as $warning) {
+        if (! str_contains($warning, 'paykit.') && ! str_contains($warning, 'APP_URL')) {
+            $unactionable[] = $warning;
+        }
+    }
+
+    expect($unactionable)->toBe([]);
 });
