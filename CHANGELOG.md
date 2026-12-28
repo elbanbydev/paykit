@@ -6,6 +6,12 @@ All notable changes to Paykit (called Tahseel up to 0.4.0) are documented here. 
 
 Nothing yet.
 
+## [Unreleased]
+
+### Added
+
+- **Troubleshooting now answers the three questions the new `paykit:check` warnings raise.** A warning that says "add a throttle" or "point this at a persistent store" leaves a merchant with the next question unasked, so the page now has entries for: callbacks that stop arriving after a throttle is added (a limit too tight for the peak answers 429 and the gateway retries or gives up - count a busy hour and set the limit above it); the same callback dispatched twice or an old one overwriting newer state (the dedupe and ordering store is a cache store, `array` and `null` forget between requests, and `file` on several servers keeps one memory per server); and `paykit:check` reporting that the manual panel has no CSRF token (put the `web` group back on `paykit.drivers.manual.panel.middleware`). English and Arabic.
+
 ## [0.8.6] - 2026-12-27
 
 Nothing yet.

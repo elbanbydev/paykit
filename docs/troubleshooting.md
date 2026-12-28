@@ -20,6 +20,14 @@ Real problems this package has met, and what to do about each. If yours is not h
 
 Handled since v0.2.2 per gateway: Paymob is ordered by its signed timestamps, Fawry by `paymentTime` (epoch milliseconds), Geidea by the signed per-callback `timeStamp`. If you still see a state going backwards, that is a bug; open an issue.
 
+**Callbacks stopped arriving after I added a throttle.**
+
+A throttle on the webhook route answers `429` once the limit is hit, and the gateway then retries - or gives up until its own retry window comes round again. If callbacks are missing in bursts rather than all at once, the limit is too tight for your peak: count the callbacks a busy hour actually produces, and set the limit above that. `php artisan paykit:check` warns when the route has no throttle at all, and says in the same warning that one sized too tight is worse than none.
+
+**The same callback was dispatched twice, or an old one overwrote newer state.**
+
+Deduplication and ordering live in a cache store (`PAYKIT_WEBHOOKS_STORE`, or the app's default cache). On the `array` or `null` driver that store forgets between requests, so nothing is ever a duplicate and nothing is ever stale. Point it at a persistent store - redis, database, file - and `paykit:check` will stop warning about it. With `file` on more than one server each server keeps its own memory, so the same callback can still be dispatched once per server; a shared store is the fix there.
+
 ## Paymob
 
 **Every test card is declined in the Paymob sandbox.**
@@ -47,6 +55,10 @@ On purpose: the driver implements pay-at-outlet reference numbers only. Card and
 **The panel answers 404 or the routes do not exist.**
 
 The panel registers nothing until `PAYKIT_MANUAL_PANEL_ABILITY` names a Gate ability, and the Gate must define that ability. This is deliberate: an unguarded panel could move money.
+
+**`paykit:check` says my panel has no CSRF token.**
+
+The panel's approve, reject and reopen forms are ordinary POSTs, and they are only protected when the `web` middleware group is on the panel's routes. If you replaced `paykit.drivers.manual.panel.middleware` with something else, put `web` back: without it a signed-in reviewer can be made to approve or reject a transfer from another site. The warning names the middleware you actually configured.
 
 **A customer paid but the payment expired before anyone reviewed it.**
 
