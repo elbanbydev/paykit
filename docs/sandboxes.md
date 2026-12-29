@@ -53,6 +53,12 @@ The webhook route is the same in every mode. A sandbox needs a public URL for th
 | Visa | `4111111111111111`, exp `01/39`, CVV `123` |
 | Wallet | `01010101010`, MPIN `123456`, OTP `123456` |
 
+**The 20 fields Paymob signs, in Paymob's order** - the string a failing HMAC has to match, taken from `PaymobSignature::FIELDS`. `error_occured` is Paymob's own spelling, not a typo here:
+
+```
+amount_cents, created_at, currency, error_occured, has_parent_transaction, id, integration_id, is_3d_secure, is_auth, is_capture, is_refunded, is_standalone_payment, is_voided, order.id, owner, pending, source_data.pan, source_data.sub_type, source_data.type, success
+```
+
 ### Kashier
 
 Cards: `5111111111111118`, `5123456789012346`, `5123450000000008` (3-D Secure enrolled), `4012000033330026`, `4508750015741019` (3-D Secure enrolled).

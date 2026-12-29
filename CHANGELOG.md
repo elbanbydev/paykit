@@ -6,6 +6,16 @@ All notable changes to Paykit (called Tahseel up to 0.4.0) are documented here. 
 
 Nothing yet.
 
+## [Unreleased]
+
+### Fixed
+
+- **The troubleshooting page sent people debugging a Paymob HMAC to a field list that was not there.** Its entry says "concatenated over Paymob's 20 signed fields in Paymob's order; `docs/sandboxes.md` shows the exact field list" - and that page had test cards and nothing else. The list is now in the Paymob section of `docs/sandboxes.md`, English and Arabic, in the order the driver signs them, including Paymob's own spelling of `error_occured` with a note that it is theirs. That is the difference between a five-minute fix and an afternoon for anyone whose digest never matches.
+
+### Added
+
+- `tests/Feature/PaymobHmacFieldsDocumentedTest.php` compares the documented list to `PaymobSignature::FIELDS` in both languages, in order. Paymob is one of only two drivers that has run against the real service, so its HMAC recipe is the one a merchant is most likely to be debugging when they open that page.
+
 ## [0.8.7] - 2026-12-28
 
 Nothing yet.

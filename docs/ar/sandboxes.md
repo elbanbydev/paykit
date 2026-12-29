@@ -53,6 +53,12 @@ GEIDEA_API_PASSWORD=...
 | Visa | `4111111111111111`، انتهاء `01/39`، CVV `123` |
 | محفظة | `01010101010`، MPIN `123456`، OTP `123456` |
 
+**العشرين حقل اللي Paymob بيوقّعهم، بترتيب Paymob** - النص اللي الـ HMAC الفاشل لازم يطابقه، مأخوذ من `PaymobSignature::FIELDS`. و`error_occured` دي كتابة Paymob نفسها مش غلطة هنا:
+
+```
+amount_cents, created_at, currency, error_occured, has_parent_transaction, id, integration_id, is_3d_secure, is_auth, is_capture, is_refunded, is_standalone_payment, is_voided, order.id, owner, pending, source_data.pan, source_data.sub_type, source_data.type, success
+```
+
 ### Kashier
 
 كروت: `5111111111111118`، `5123456789012346`، `5123450000000008` (متسجل 3-D Secure)، `4012000033330026`، `4508750015741019` (متسجل 3-D Secure).
