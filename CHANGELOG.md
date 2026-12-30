@@ -6,6 +6,12 @@ All notable changes to Paykit (called Tahseel up to 0.4.0) are documented here. 
 
 Nothing yet.
 
+## [Unreleased]
+
+### Added
+
+- `tests/Feature/DocsLinksTest.php` checks every markdown file a reader can open, English and Arabic: a relative link has to resolve to a file that exists, an `#anchor` link has to resolve to a heading in its target, and a path written in backticks has to name a real file. On Dec 29 a pointer in troubleshooting sent readers to a section that did not exist and nothing noticed for weeks - a broken markdown link would at least have shown as a dead link, but the rot that bit here was prose, so both shapes are checked now. Nothing in the docs was broken when this was added; it is the guard, not a fix.
+
 ## [0.8.8] - 2026-12-29
 
 Nothing yet.
