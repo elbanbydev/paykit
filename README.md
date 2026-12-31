@@ -1051,6 +1051,13 @@ TABBY_WEBHOOK_AUTH_VALUE=...                  # the value you registered with Ta
 TABBY_SUCCESS_URL=https://your-app.test/checkout/done
 TABBY_CANCEL_URL=https://your-app.test/checkout/cancel
 TABBY_FAILURE_URL=https://your-app.test/checkout/failed
+TABBY_CURRENCY=AED                            # only AED and SAR are documented
+TABBY_LANG=en                                 # the language of the hosted page
+TABBY_SHIPPING_CITY=Dubai                     # sent with every session
+TABBY_SHIPPING_ADDRESS=Dubai
+TABBY_SHIPPING_ZIP=00000
+# also: TABBY_ITEM_CATEGORY, TABBY_BUYER_REGISTERED_SINCE,
+#       TABBY_BUYER_LOYALTY_LEVEL, TABBY_TIMEOUT, TABBY_IDEMPOTENCY_TTL
 ```
 
 ```php
@@ -1059,8 +1066,11 @@ $session = Paykit::gateway('tabby')->createPayment($request);
 header('Location: '.$session->checkoutUrl);
 ```
 
-Four Tabby details worth knowing:
+Seven Tabby details worth knowing:
 
+- **The buyer needs a name, an email and a mobile number.** `createPayment()` throws an `InvalidPaymentRequestException` before any request leaves your app when one of the three is missing, because Tabby scores the buyer and will not open a session without them. The rest of the buyer block is optional, and two of its fields feed that score with defaults you did not choose: `registered_since` is `2020-01-01T00:00:00Z` and `loyalty_level` is `0` until you set `TABBY_BUYER_REGISTERED_SINCE` and `TABBY_BUYER_LOYALTY_LEVEL`.
+- **Tabby can decline before the customer ever sees a page.** When Tabby's pre-scoring says no, the session comes back `rejected` with no checkout URL. The driver raises a `GatewayException` carrying Tabby's own reason instead of sending the customer to a page that does not exist, so catch it and show your own "not available for this order" message.
+- **The order lines are the items you send, and tax and shipping go as zero.** Each line item becomes `unit_price` x `quantity` under one category (`TABBY_ITEM_CATEGORY`, `General` by default), and `tax_amount`, `shipping_amount` and `discount_amount` are always sent as `0.00`: there is no setting for a separate tax or shipping line yet, so a price that has to be split out that way is not expressible today. A `shipping_address` is sent with every session and defaults to Dubai / Dubai / 00000 until you set the three `TABBY_SHIPPING_*` values - worth setting, so no order claims a city you did not choose.
 - **Tabby does not sign its webhooks, and the driver does not pretend otherwise.** Tabby's documented check is a custom header you choose when you register the webhook (`X-Auth-Key` with your own value). The driver compares that header with the configured value in constant time and refuses anything else. That is the whole documented authentication, so nothing stronger is claimed.
 - **`AUTHORIZED` is not money.** Tabby authorises, and only a captured payment becomes `CLOSED` and settles to you. The driver reports `AUTHORIZED` as pending, implements capture (`POST /api/v2/payments/{id}/captures`) and reports `CLOSED` as paid. Tabby may auto-capture after 21 days, which is a reason to capture, not a reason to skip it.
 - **Statuses arrive in two spellings.** Webhooks send lowercase (`authorized`), the retrieve endpoint answers uppercase (`AUTHORIZED`). Both are read. The documented set is closed - `CREATED`, `AUTHORIZED`, `CLOSED`, `REJECTED`, `EXPIRED` - and anything else is refused.

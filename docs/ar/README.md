@@ -1013,6 +1013,13 @@ TABBY_WEBHOOK_AUTH_VALUE=...                  # القيمة اللي سجلته
 TABBY_SUCCESS_URL=https://your-app.test/checkout/done
 TABBY_CANCEL_URL=https://your-app.test/checkout/cancel
 TABBY_FAILURE_URL=https://your-app.test/checkout/failed
+TABBY_CURRENCY=AED                            # العملات الموثّقة AED وSAR بس
+TABBY_LANG=en                                 # لغة الصفحة المستضافة
+TABBY_SHIPPING_CITY=Dubai                     # بتتبعت مع كل جلسة
+TABBY_SHIPPING_ADDRESS=Dubai
+TABBY_SHIPPING_ZIP=00000
+# كمان: TABBY_ITEM_CATEGORY، TABBY_BUYER_REGISTERED_SINCE،
+#       TABBY_BUYER_LOYALTY_LEVEL، TABBY_TIMEOUT، TABBY_IDEMPOTENCY_TTL
 ```
 
 ```php
@@ -1021,8 +1028,11 @@ $session = Paykit::gateway('tabby')->createPayment($request);
 header('Location: '.$session->checkoutUrl);
 ```
 
-أربع تفاصيل مهمة في Tabby:
+سبع تفاصيل مهمة في Tabby:
 
+- **المشتري محتاج اسم وإيميل ورقم موبايل.** `createPayment()` بترمي `InvalidPaymentRequestException` قبل ما أي نداء يطلع من التطبيق لو واحد من التلاتة ناقص، لأن Tabby بتقيّم المشتري ومش بتفتح جلسة من غيرهم. باقي بيانات المشتري اختيارية، وفيه حقلين منهم بيدخلوا في التقييم بقيم افتراضية مش اختيارك: `registered_since` بتبقى `2020-01-01T00:00:00Z` و`loyalty_level` بتبقى `0` لحد ما تظبط `TABBY_BUYER_REGISTERED_SINCE` و`TABBY_BUYER_LOYALTY_LEVEL`.
+- **Tabby ممكن ترفض قبل ما العميل يشوف أي صفحة.** لما التقييم المبدئي بتاع Tabby يقول لأ، الجلسة بترجع `rejected` من غير أي checkout URL. الدرايفر بيرمي `GatewayException` جواها سبب Tabby نفسه بدل ما يودّي العميل لصفحة مش موجودة، فامسكها واعرض رسالتك انت ("مش متاح للأوردر ده").
+- **بنود الأوردر هي اللي بتبعتها، والضريبة والشحن بيتبعتوا صفر.** كل بند بيتحوّل لـ `unit_price` × `quantity` تحت تصنيف واحد (`TABBY_ITEM_CATEGORY`، افتراضيًا `General`)، و`tax_amount` و`shipping_amount` و`discount_amount` بيتبعتوا دايمًا `0.00`: مفيش إعداد لبند ضريبة أو شحن منفصل لحد دلوقتي، فالسعر اللي لازم يتقسّم كده مش ممكن التعبير عنه حاليًا. و`shipping_address` بتتبعت مع كل جلسة وافتراضيًا Dubai / Dubai / 00000 لحد ما تظبط التلات قيم `TABBY_SHIPPING_*` - والأحسن تظبطهم، عشان مفيش أوردر يقول مدينة انت ماختارهاش.
 - **Tabby مابتوقّعش الـ webhooks، والدرايفر مابيدّعيش غير كده.** الشيك الموثّق عند Tabby هو هيدر باسمك انت تختاره وقت تسجيل الـ webhook (`X-Auth-Key` بقيمة من عندك). الدرايفر بيقارن الهيدر ده بالقيمة اللي في الإعدادات بزمن ثابت ويرفض أي حاجة تانية. ده كل التوثيق الموثّق، فمفيش ادعاء بأقوى من كده.
 - **`AUTHORIZED` مش فلوس.** Tabby بتعمل authorize، وبس الدفعة اللي اتعملها capture بتبقى `CLOSED` وبتتسوّى ليك. الدرايفر بيرجّع `AUTHORIZED` معلّقة، وبيدعم الـ capture (`POST /api/v2/payments/{id}/captures`)، وبيعتبر `CLOSED` مدفوعة. Tabby ممكن تعمل capture تلقائي بعد 21 يوم، وده سبب إنك تعمل capture مش سبب تسيبه.
 - **الحالات بتيجي بإملاءين.** الـ webhooks بتبعت lowercase (`authorized`)، وendpoint الاستعلام بيرجّع uppercase (`AUTHORIZED`). الاتنين مقروءين. المجموعة الموثّقة مقفولة — `CREATED` و`AUTHORIZED` و`CLOSED` و`REJECTED` و`EXPIRED` — وأي حاجة تانية بتترفض.

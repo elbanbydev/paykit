@@ -4,19 +4,21 @@ All notable changes to Paykit (called Tahseel up to 0.4.0) are documented here. 
 
 ## [Unreleased]
 
-Nothing yet.
+### Changed
 
-## [Unreleased]
+- **The Tabby section now says what Tabby needs before it will take a payment.** Three things were true in the driver and missing from the page: `createPayment()` refuses before any request leaves your app unless the buyer has a name, an email and a mobile number; a session Tabby's pre-scoring rejects comes back with no checkout URL and the driver raises a `GatewayException` carrying Tabby's own reason, so a decline can happen before the customer ever sees a page; and every session is sent with a `shipping_address` (Dubai / Dubai / 00000 until the three `TABBY_SHIPPING_*` values are set) and with `tax_amount`, `shipping_amount` and `discount_amount` fixed at `0.00`, so a price that has to be split into a separate tax or shipping line is not expressible today. The optional settings Tabby reads are listed, and the buyer-history defaults that feed Tabby's score (`registered_since` 2020-01-01, `loyalty_level` 0) are named as defaults instead of left to be discovered. English and Arabic.
 
 ### Added
 
+- `tests/Feature/TabbyEnvKeysDocumentedTest.php` walks the `tabby` block in `config/paykit.php` and requires every `TABBY_*` key the config reads to appear in the Tabby section of both READMEs, and holds the buyer fields `createPayment()` refuses without to the exceptions the driver throws.
+
 - `tests/Feature/DocsLinksTest.php` checks every markdown file a reader can open, English and Arabic: a relative link has to resolve to a file that exists, an `#anchor` link has to resolve to a heading in its target, and a path written in backticks has to name a real file. On Dec 29 a pointer in troubleshooting sent readers to a section that did not exist and nothing noticed for weeks - a broken markdown link would at least have shown as a dead link, but the rot that bit here was prose, so both shapes are checked now. Nothing in the docs was broken when this was added; it is the guard, not a fix.
 
+### Fixed
+
+- **The changelog had two `## [Unreleased]` headings and, in fifteen released sections, a "Nothing yet." line above real entries.** The placeholder is meant to say "no entries yet" and was never removed when the entries arrived, so released sections read as if nothing shipped. The placeholders are gone, and `tests/Feature/ChangelogStructureTest.php` now refuses a second Unreleased heading, a placeholder sitting above entries, a section with no entries and no placeholder, and version headings out of order.
+
 ## [0.8.8] - 2026-12-29
-
-Nothing yet.
-
-
 
 ### Fixed
 
@@ -28,19 +30,11 @@ Nothing yet.
 
 ## [0.8.7] - 2026-12-28
 
-Nothing yet.
-
-
-
 ### Added
 
 - **Troubleshooting now answers the three questions the new `paykit:check` warnings raise.** A warning that says "add a throttle" or "point this at a persistent store" leaves a merchant with the next question unasked, so the page now has entries for: callbacks that stop arriving after a throttle is added (a limit too tight for the peak answers 429 and the gateway retries or gives up - count a busy hour and set the limit above it); the same callback dispatched twice or an old one overwriting newer state (the dedupe and ordering store is a cache store, `array` and `null` forget between requests, and `file` on several servers keeps one memory per server); and `paykit:check` reporting that the manual panel has no CSRF token (put the `web` group back on `paykit.drivers.manual.panel.middleware`). English and Arabic.
 
 ## [0.8.6] - 2026-12-27
-
-Nothing yet.
-
-
 
 ### Fixed
 
@@ -52,19 +46,11 @@ Nothing yet.
 
 ## [0.8.5] - 2026-12-26
 
-Nothing yet.
-
-
-
 ### Added
 
 - **`paykit:check` now warns when the manual panel is registered without the `web` middleware group.** The panel's approve, reject and reopen forms are ordinary POSTs, and without `web` there is no CSRF token on them: a signed-in reviewer could be made to submit one from another site. The audit has listed that as residual risk since the panel existed, with the honest note that the package cannot stop an application from replacing the middleware list - this is the half a command can see. The warning names the middleware actually configured and says what to add. It only fires when the panel is enabled and an ability is named, because without both of those the routes are not registered at all. Warning only, as always: `paykit:check` still exits 0.
 
 ## [0.8.4] - 2026-12-25
-
-Nothing yet.
-
-
 
 ### Fixed
 
@@ -75,10 +61,6 @@ Nothing yet.
 - `tests/Feature/ReadmeCapabilityClaimsTest.php` now holds the prose to the same contracts as the table: every driver that implements `SupportsCapture` has to be named in the section that explains capture, in both languages. The table was pinned and the prose beside it was not, which is how the two came apart.
 
 ## [0.8.3] - 2026-12-24
-
-Nothing yet.
-
-
 
 ### Added
 
@@ -95,10 +77,6 @@ Nothing yet.
 
 ## [0.8.2] - 2026-12-23
 
-Nothing yet.
-
-
-
 ### Fixed
 
 - **The README's callback section never told anyone to compare the amount.** `matchesAmount()` existed and was mentioned in exactly one place - the security audit - while the README and the quickstart both showed a `PaymentSucceeded` listener that reads `$event->event->amount->minor` and marks the order paid. A merchant following that example fulfils whatever amount the callback carries. The signature proves the callback came from the gateway; it does not prove the amount is the one the order expects, and the package stores no orders, so that comparison is the one check only the application can make. Both pages, English and Arabic, now show it as a step of their own, with `matchesAmount()` comparing the minor amount and the currency together and what to do on a mismatch - fulfil nothing and look at it.
@@ -109,19 +87,11 @@ Nothing yet.
 
 ## [0.8.1] - 2026-12-22
 
-Nothing yet.
-
-
-
 ### Added
 
 - **`paykit:check` now warns when webhook deduplication and ordering sit on a cache store that forgets between requests.** The audit lists "dedupe and ordering need a shared cache" as residual risk, and the `array` and `null` stores are the case where neither works at all: a repeated callback is dispatched again and an old one can overwrite newer state. The warning names the store, says what breaks, and points at `paykit.webhooks.store`. It stays a warning, it is silent when webhooks are off, and it is silent when both `deduplicate` and `ordering` are turned off. The multi-server `file` case stays documented rather than warned about, because a command cannot see how many servers an application runs - the audit says so.
 
 ## [0.8.0] - 2026-12-21
-
-Nothing yet.
-
-
 
 ### Added
 
@@ -133,10 +103,6 @@ Nothing yet.
 
 ## [0.7.8] - 2026-12-20
 
-Nothing yet.
-
-
-
 ### Fixed
 
 - **The README described CI as it was before 0.7.3.** It said GitHub Actions "runs the same three checks on PHP 8.2, 8.3, 8.4 and 8.5", which stopped being true when the formatting check moved out of the version matrix into a job of its own: the matrix now runs static analysis and the suite on each version, and formatting runs once on 8.5. Both languages now say that. Nothing about the package changed - the sentence described the build, and the build had moved.
@@ -147,15 +113,9 @@ Nothing yet.
 
 ## [0.7.7] - 2026-12-19
 
-Nothing yet.
-
-
-
 ### Added
 
 - `tests/Feature/CommandsDocumentedTest.php` now checks every markdown file a reader can land on, not just the two commands pages: the README, `docs/*.md` and `docs/ar/*.md` are scanned for `paykit:` command names and the test fails when one is not a command the package registers. A typo in the quickstart or in troubleshooting was invisible before this - prose is not code, so nothing compiled it. The scan skips `elbanbydev/paykit:dev-main`, which is a package name and a version constraint. Today every mention in every page is a real command, so the test passes on the first run; what it buys is that the next one cannot be wrong.
-
-
 
 ### Fixed
 
@@ -168,29 +128,17 @@ Nothing yet.
 
 ## [0.7.6] - 2026-12-16
 
-Nothing yet.
-
-
-
 ### Changed
 
 - The security audit's dependencies section now carries the result of a second check, dated, instead of leaving the Dec 14 numbers reading as the current state. `composer audit` in this repository reports no advisories at all on Dec 16, with or without `--no-dev`: a full `composer update` resolved `laravel/framework` 12.77.0, `nesbot/carbon` 3.15.2 and `guzzlehttp/guzzle` 7.19.0, each past the ranges the first run flagged. The section says plainly that this is this repository's own tree and not a statement about a merchant's application, where those versions are still theirs to update. English and Arabic.
 
 ## [0.7.5] - 2026-12-15
 
-Nothing yet.
-
-
-
 ### Added
 
 - **[docs/commands.md](docs/commands.md), and its Arabic counterpart, list every artisan command the package ships** - what each one does, every flag it takes, what it exits with, when to run it and how to schedule the two that belong on a schedule. Until now each command was documented only where it happened to come up in the README, so `paykit:manual:expire` and `paykit:manual:prune-proofs` had no page of their own and no single place listed all five. The page states what each command does *not* do as well: `paykit:check` reads configuration and cannot tell you whether a key is correct, `paykit:smoke` leaves its payment unfinished, and `paykit:manual:prune-proofs` deletes receipt files but never a payment row. The README links it from the installation section, English and Arabic. `tests/Feature/CommandsDocumentedTest.php` walks `src/Console`, asks the console kernel what is actually registered, and fails if the page and the code disagree in either direction - so a new command cannot ship undocumented and a deleted one cannot stay in the page.
 
 ## [0.7.4] - 2026-12-14
-
-Nothing yet.
-
-
 
 ### Security
 
