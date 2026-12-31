@@ -4,6 +4,10 @@ All notable changes to Paykit (called Tahseel up to 0.4.0) are documented here. 
 
 ## [Unreleased]
 
+Nothing yet.
+
+## [0.8.9] - 2026-12-31
+
 ### Changed
 
 - **The Tabby section now says what Tabby needs before it will take a payment.** Three things were true in the driver and missing from the page: `createPayment()` refuses before any request leaves your app unless the buyer has a name, an email and a mobile number; a session Tabby's pre-scoring rejects comes back with no checkout URL and the driver raises a `GatewayException` carrying Tabby's own reason, so a decline can happen before the customer ever sees a page; and every session is sent with a `shipping_address` (Dubai / Dubai / 00000 until the three `TABBY_SHIPPING_*` values are set) and with `tax_amount`, `shipping_amount` and `discount_amount` fixed at `0.00`, so a price that has to be split into a separate tax or shipping line is not expressible today. The optional settings Tabby reads are listed, and the buyer-history defaults that feed Tabby's score (`registered_since` 2020-01-01, `loyalty_level` 0) are named as defaults instead of left to be discovered. English and Arabic.
