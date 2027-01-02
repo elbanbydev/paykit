@@ -4,7 +4,17 @@ All notable changes to Paykit (called Tahseel up to 0.4.0) are documented here. 
 
 ## [Unreleased]
 
-Nothing yet.
+### Security
+
+- **The audit page said the dependency set had no advisories. Running the check found eleven.** `composer audit` in this repository on Jan 2, 2027 reported advisories in `symfony/http-foundation`, `symfony/http-kernel`, `symfony/mime`, `symfony/mailer`, `symfony/routing`, `symfony/error-handler`, `guzzlehttp/guzzle`, `league/commonmark`, `nesbot/carbon`, `egulias/email-validator` and `nette/utils`, several of them high. All eleven are transitive runtime dependencies of the `illuminate/*` components rather than anything Paykit pins itself, every one had a patched release, and a fresh resolution now reports none with or without `--no-dev` - but the page's claim was stronger than the package can make, because this repository commits no lock file and has no pinned set to speak for. It says what is actually checked now, and where. `docs/security-audit.md` records the count, the packages and the versions, English and Arabic.
+
+### Added
+
+- **`composer audit` now runs in CI, in a job called `Dependency advisories`, on a fresh resolution of the requirements.** It ran nowhere before: `tests/Feature/SecurityAttackTest.php` had a skipped test whose message read "Run `composer audit` in CI; it needs the network and is covered there", and `ci.yml` had no such step - so the page kept a clean result from Dec 16 while a batch of Symfony and Guzzle advisories landed in between. The skip is now a test that reads the workflow and both audit pages and fails if the job disappears, and `CiClaimsTest` holds both READMEs to the new job.
+
+### Fixed
+
+- **Two claims on the audit page now point at the tests that carry them.** The currency-scale line said the inbound half lived in `CurrencyScaleTest.php`; it is in the Tap and MyFatoorah gateway tests, and the page names them now. And the uploads line says a proof is stored under a UUID with the guessed extension - true in the code, pinned by no test until `ManualPanelTest` started asserting the stored filename.
 
 ## [0.8.9] - 2026-12-31
 

@@ -30,7 +30,7 @@ Each line is a test that would fail if the protection disappeared.
 
 **Signature verification.** No signature, an empty signature, a signature made with another secret, a signature from another gateway, a truncated signature, a padded signature and an upper-case Paymob HMAC were all tried. Paymob is read from the `hmac` query parameter only, Kashier from the `x-kashier-signature` header only, Fawry from `messageSignature` in the body, Geidea from `signature` in the body. Putting the signature where the driver does not look is rejected. Every comparison goes through `Paykit\Support\Signature::equals()`, which hashes both sides to a fixed length before `hash_equals`, so neither a byte-by-byte attack nor a length probe against a correct signature is available.
 
-**Currency scale.** A KWD amount of 1.500 was followed from `Money::minor(1500, 'KWD')` to the Tap and MyFatoorah wire formats and back from a signed callback, and a 1000 JPY amount to Stripe's `unit_amount`, in `tests/Feature/CurrencyScaleTest.php`. Each one would have been a payment for ten or a hundred times the money before the scale became the currency's own.
+**Currency scale.** A KWD amount of 1.500 was followed from `Money::minor(1500, 'KWD')` to the Tap and MyFatoorah wire formats a 1000 JPY amount to Stripe's `unit_amount`, in `tests/Feature/CurrencyScaleTest.php`, with the same 1.500 KWD read back out of a signed Tap and MyFatoorah callback in those drivers' own tests. Each one would have been a payment for ten or a hundred times the money before the scale became the currency's own.
 
 **Tampering after signing.** A valid Paymob, Kashier, Fawry and Geidea callback was each modified after signing (the amount changed to 1) and re-posted. All four are rejected, because the signature covers the amount.
 
@@ -48,7 +48,7 @@ Each line is a test that would fail if the protection disappeared.
 
 **Language level.** No `unserialize`, `eval`, `shell_exec`, `passthru`, `proc_open` or `popen` anywhere in `src/`, asserted by a test that scans the tree.
 
-**Dependencies.** `composer audit --locked` reports no advisories against the pinned set.
+**Dependencies.** `composer audit` on a fresh resolution of `composer.json` reports no advisories, and it runs on every push in CI (the `Dependency advisories` job) so this line cannot go stale between hand-run audits the way it did in December. The repository commits no lock file, so there is no pinned set to audit: what CI audits is what an application resolving these requirements today would install.
 
 ## Residual risk
 
@@ -157,6 +157,10 @@ Paykit requires seven `illuminate/*` components and nothing else at runtime. It 
 - **Honest limit:** Paykit cannot patch its dependencies for the application and does not vendor its own HTTP client to escape them. Keeping the application's dependencies patched stays the application's job.
 
 **Checked again on Dec 16, 2026:** the same command in this repository now reports none, with or without `--no-dev`. A full `composer update` resolved `laravel/framework` 12.77.0, `nesbot/carbon` 3.15.2 and `guzzlehttp/guzzle` 7.19.0, each past the ranges the Dec 14 run flagged. That says nothing about your application - it is this repository's own dependency tree, and the framework and Carbon advisories are still fixed only by updating your versions. It is recorded here so the Dec 14 count is not read as the current state.
+
+**Checked again on Jan 2, 2027:** the command reports 11 packages with advisories, with or without `--no-dev` - `symfony/http-foundation`, `symfony/http-kernel`, `symfony/mime`, `symfony/mailer`, `symfony/routing`, `symfony/error-handler`, `guzzlehttp/guzzle`, `league/commonmark`, `nesbot/carbon`, `egulias/email-validator` and `nette/utils`, several of them high. All eleven are transitive runtime dependencies of the `illuminate/*` components rather than anything Paykit pins itself, and every one had a patched release. The working copy this was run in had resolved its tree before the December advisory batch, so the numbers describe a developer's tree, not a merchant's install; after updating it, the same command reports none, with or without `--no-dev`, and the whole suite passes on the new set (`symfony/*` 7.4.28, `guzzlehttp/guzzle` 7.19.2, `league/commonmark` 2.13.3, `nesbot/carbon` 3.17.0, `egulias/email-validator` 4.0.7, `nette/utils` 4.1.7).
+
+That is the third time this check has found a set behind - Dec 14, clean on Dec 16, 11 packages on Jan 2 - and the two-week gap in between is the whole argument for running it in CI. An audit recorded by hand is a photograph, and this page is read months later.
 
 ## What this audit did not cover
 

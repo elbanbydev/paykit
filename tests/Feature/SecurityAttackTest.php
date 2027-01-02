@@ -589,9 +589,20 @@ it('I4 compares every signature through the one constant-time helper', function 
     expect($offenders)->toBe([]);
 });
 
-it('I1 ships no dependency with a known advisory', function () {
-    expect(true)->toBeTrue();
-})->skip('Run `composer audit` in CI; it needs the network and is covered there.');
+// Until Jan 2, 2027 this was a skipped test whose message said the audit ran in
+// CI. It did not: there was no such step in ci.yml, and the page went on saying
+// the pinned set was clean for a fortnight after 11 advisories landed on it.
+it('I1 backs the dependency claim with a check that actually runs', function () {
+    $workflow = (string) file_get_contents(dirname(__DIR__, 2).'/.github/workflows/ci.yml');
+
+    expect($workflow)->toContain('composer audit')
+        ->and($workflow)->toContain('name: Dependency advisories');
+
+    foreach (['docs/security-audit.md', 'docs/ar/security-audit.md'] as $page) {
+        expect((string) file_get_contents(dirname(__DIR__, 2).'/'.$page))
+            ->toContain('Dependency advisories');
+    }
+});
 
 it('B5 keeps the stale-ordering decision correct under the cache lock', function () {
     $guard = app(WebhookGuard::class);
