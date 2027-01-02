@@ -4,6 +4,10 @@ All notable changes to Paykit (called Tahseel up to 0.4.0) are documented here. 
 
 ## [Unreleased]
 
+Nothing yet.
+
+## [0.8.10] - 2027-01-02
+
 ### Security
 
 - **The audit page said the dependency set had no advisories. Running the check found eleven.** `composer audit` in this repository on Jan 2, 2027 reported advisories in `symfony/http-foundation`, `symfony/http-kernel`, `symfony/mime`, `symfony/mailer`, `symfony/routing`, `symfony/error-handler`, `guzzlehttp/guzzle`, `league/commonmark`, `nesbot/carbon`, `egulias/email-validator` and `nette/utils`, several of them high. All eleven are transitive runtime dependencies of the `illuminate/*` components rather than anything Paykit pins itself, every one had a patched release, and a fresh resolution now reports none with or without `--no-dev` - but the page's claim was stronger than the package can make, because this repository commits no lock file and has no pinned set to speak for. It says what is actually checked now, and where. `docs/security-audit.md` records the count, the packages and the versions, English and Arabic.
