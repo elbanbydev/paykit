@@ -200,6 +200,11 @@ it('stores a receipt on the private disk and serves it only through the panel', 
 
     expect($payment->proof_path)->toStartWith('paykit/proofs/'.$payment->reference.'/');
 
+    // The audit page says the stored name is a UUID with the guessed extension.
+    // The customer's own filename never reaches the disk.
+    expect(basename((string) $payment->proof_path))
+        ->toMatch('/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.pdf$/');
+
     Storage::disk('local')->assertExists((string) $payment->proof_path);
 
     $this->get('/paykit/manual/panel/'.$payment->reference.'/proof')->assertForbidden();

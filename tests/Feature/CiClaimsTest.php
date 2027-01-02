@@ -78,6 +78,21 @@ it('runs the formatting check in one job, outside the version matrix', function 
         ->and($job)->not->toContain('matrix.php');
 });
 
+it('audits the resolved dependency set on every push, and says so', function (string $readme) {
+    ['jobs' => $jobs] = paykitCiWorkflow();
+
+    $auditJobs = array_keys(array_filter(
+        $jobs,
+        fn (string $body): bool => str_contains($body, 'composer audit'),
+    ));
+
+    expect($auditJobs)->toHaveCount(1);
+
+    $text = (string) file_get_contents(dirname(__DIR__, 2).'/'.$readme);
+
+    expect($text)->toContain('composer audit');
+})->with(['README.md', 'docs/ar/README.md']);
+
 it('runs the suite and static analysis on every matrix version', function () {
     ['jobs' => $jobs] = paykitCiWorkflow();
 

@@ -38,6 +38,24 @@ jobs:
       - name: Tests
         run: vendor/bin/pest
 
+  advisories:
+    name: Dependency advisories
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          coverage: none
+
+      - name: Install dependencies
+        run: composer update --prefer-dist --no-interaction --no-progress
+
+      - name: Audit the resolved set
+        run: composer audit --no-interaction
+
   lint:
     name: Formatting
     runs-on: ubuntu-latest
